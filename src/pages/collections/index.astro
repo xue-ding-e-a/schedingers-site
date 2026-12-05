@@ -14,20 +14,23 @@ const BBOX = { minLon: 102.6, maxLon: 109.3, minLat: 32.4, maxLat: 35.9 };
 type Pos = [number, number];
 
 // 每个拍摄地一组照片，组内轻微错叠，组与组之间留出空隙
-const BASES: Record<string, { d: Pos; m: Pos }> = {
-  pingan: { d: [8, 4], m: [2, 2] },
-  guanshan: { d: [62, 4], m: [52, 3] },
-  jiuzhaigou: { d: [6, 50], m: [2, 40] },
+// 桌面端以关山雪夜为基准：照片簇停在坐标点外侧一小段距离，不压点位与连线
+const BASES: Record<string, { d: Pos; m: Pos; sd?: Pos }> = {
+  pingan: { d: [20, 4], m: [2, 2] },
+  // 关山雪夜照片组横向稍收，给右侧便签留出位置
+  guanshan: { d: [58.5, 4], m: [52, 3], sd: [8, 3] },
+  jiuzhaigou: { d: [4, 38], m: [2, 40] },
   xianyou: { d: [64, 52], m: [50, 64] },
 };
 
 const STEP = { d: [9, 3] as Pos, m: [6, 2] as Pos };
 
+// 便签贴在自己系列照片簇旁，不占用点位与连线
 const NOTE_LAYOUT: Record<string, { d: Pos; m: Pos }> = {
-  pingan: { d: [40, 2], m: [2, 27] },
-  guanshan: { d: [78, 38], m: [57, 29] },
-  jiuzhaigou: { d: [40, 80], m: [2, 66] },
-  xianyou: { d: [82, 71], m: [55, 82] },
+  pingan: { d: [44, 32], m: [2, 27] },
+  guanshan: { d: [87.5, 14], m: [57, 29] },
+  jiuzhaigou: { d: [27, 68], m: [2, 66] },
+  xianyou: { d: [78, 58], m: [55, 82] },
 };
 
 const markers = series.map((s) => {
@@ -46,8 +49,9 @@ const wallPoints = series.flatMap((s, seriesIndex) => {
     .filter((w) => w.series === s.slug)
     .sort((a, b) => a.date.localeCompare(b.date));
   const base = BASES[s.slug];
+  const stepD = base.sd ?? STEP.d;
   return items.map((w, i) => {
-    const d: Pos = [base.d[0] + i * STEP.d[0], base.d[1] + i * STEP.d[1]];
+    const d: Pos = [base.d[0] + i * stepD[0], base.d[1] + i * stepD[1]];
     const m: Pos = [base.m[0] + i * STEP.m[0], base.m[1] + i * STEP.m[1]];
     return {
       name: w.title[lang],
@@ -157,6 +161,7 @@ const notes = series.map((s) => {
       {notes.map((n) => (
         <span
           class="wall-note"
+          data-note={n.key}
           style={`--dx:${n.d[0]}%;--dy:${n.d[1]}%;--mx:${n.m[0]}%;--my:${n.m[1]}%;--nrot:${n.rot}deg`}
         >
           <span class="note-name">{n.name}</span>
@@ -545,6 +550,21 @@ const notes = series.map((s) => {
   .card:focus-visible {
     outline: 2px solid var(--warm);
     outline-offset: 3px;
+  }
+
+  /* 关山雪夜便签：放在照片组右侧，窄桌面自动收窄避免贴边 */
+  @media (min-width: 821px) {
+    .overview-wall .wall-note[data-note='guanshan'] {
+      width: clamp(104px, 8.6%, 112px);
+    }
+  }
+
+  /* 窄桌面放不下右侧便签时，退回照片组下方，避免被墙边裁切 */
+  @media (min-width: 821px) and (max-width: 1023px) {
+    .overview-wall .wall-note[data-note='guanshan'] {
+      left: 78%;
+      top: 38%;
+    }
   }
 
   @media (max-width: 820px) {
