@@ -8,6 +8,7 @@ export type Series = {
   coords: [number, number];
   cover: string;
   color: string;
+  atlasImage: string;
 };
 
 export const series: Series[] = [
@@ -22,6 +23,7 @@ export const series: Series[] = [
     coords: [35.02, 106.3],
     cover: 'twin-arches-jade',
     color: '#373c45',
+    atlasImage: '/images/atlas/pingan.jpg',
   },
   {
     slug: 'guanshan',
@@ -34,6 +36,7 @@ export const series: Series[] = [
     coords: [34.84, 106.56],
     cover: 'galactic-arch-snow-mountain',
     color: '#404d5f',
+    atlasImage: '/images/atlas/guanshan.jpg',
   },
   {
     slug: 'jiuzhaigou',
@@ -46,6 +49,7 @@ export const series: Series[] = [
     coords: [33.26, 103.92],
     cover: 'plank-road-star-bridge',
     color: '#46442f',
+    atlasImage: '/images/atlas/jiuzhaigou.jpg',
   },
   {
     slug: 'xianyou',
@@ -58,6 +62,7 @@ export const series: Series[] = [
     coords: [34.09, 108.02],
     cover: 'eaves-of-time',
     color: '#2f5771',
+    atlasImage: '/images/atlas/xianyou.jpg',
   },
 ];
 

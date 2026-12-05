@@ -2,7 +2,7 @@ export const SITE = {
   name: { zh: '薛定谔的站点', en: "Schrödinger's Site" },
   author: { zh: '薛广俭', en: 'Xue Guangjian' },
   handle: 'schedinger',
-  role: { zh: '星空摄影师 / 物理专业学生', en: 'Astrophotographer / Physics Student' },
+  role: { zh: '星联CSVA摄影师 / 物理专业学生', en: 'CSVA Astrophotographer / Physics Student' },
   location: { zh: '中国 · 杭州 · 济南 · 西安', en: "Hangzhou / Jinan / Xi'an, China" },
   email: '2543165843@qq.com',
   wechat: 'schedinger',

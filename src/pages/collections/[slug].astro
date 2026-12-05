@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CollectionWork from '../../components/CollectionWork.astro';
 import { series } from '../../data/series';
 import { works, sortByDate } from '../../data/works';
-import { useTranslations, localizePath } from '../../i18n/utils';
+import { useTranslations, localizePath, withBase, formatDate } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
 
 export function getStaticPaths() {
@@ -17,6 +17,13 @@ const list = sortByDate(works.filter((w) => w.series === s.slug));
 const cover = list.find((work) => work.slug === s.cover)!;
 const remaining = list.filter((work) => work !== cover);
 const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => remaining.slice(i * 2, i * 2 + 2));
+
+const dates = list.map((work) => work.date).sort();
+const period =
+  dates[0] === dates[dates.length - 1]
+    ? formatDate(dates[0], lang)
+    : `${formatDate(dates[0], lang)} – ${formatDate(dates[dates.length - 1], lang)}`;
+const rotations = [-4, 3, -2.5];
 ---
 
 <BaseLayout lang={lang} title={s.name[lang]} description={s.desc[lang]} section="photo" image={cover.thumb}>
@@ -26,16 +33,56 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
 
   <section class="hero container-wide">
     <a class="back mono reveal" href={localizePath('/collections', lang)}>← {t('series.back')}</a>
-    <div class="hero-grid">
-      <div class="hero-text reveal">
-        <p class="kicker">{t('series.region')} · {s.region[lang]}</p>
-        <h1 class="display">{s.name[lang]}</h1>
-        <p class="lead">{s.desc[lang]}</p>
-        <p class="mono numeric count">{list.length} {lang === 'en' && list.length === 1 ? 'work' : t('series.works')}</p>
-      </div>
-      <div class="hero-cover reveal">
-        <CollectionWork work={cover} lang={lang} featured />
-      </div>
+    <div class="hero-text reveal">
+      <p class="kicker">{t('series.region')} · {s.region[lang]}</p>
+      <h1 class="display">{s.name[lang]}</h1>
+      <p class="lead">{s.desc[lang]}</p>
+      <p class="mono numeric count">{list.length} {lang === 'en' && list.length === 1 ? 'work' : t('series.works')}</p>
+    </div>
+  </section>
+
+  <section class="wall-section container-wide">
+    <div class="wall-head reveal">
+      <p class="kicker">{t('series.wallKicker')}</p>
+      <p class="wall-hint mono">{t('series.wallHint')}</p>
+    </div>
+    <div
+      class:list={['memory-wall', `count-${list.length}`]}
+      data-wall
+      style={`background-image:url(${withBase(s.atlasImage)})`}
+    >
+      <svg class="wall-threads" data-threads aria-hidden="true"></svg>
+      <span class="wall-marker" aria-hidden="true">
+        <span class="wall-marker-ring"></span>
+        <span class="wall-marker-dot"></span>
+        <span class="wall-marker-label mono">{s.name[lang]}</span>
+      </span>
+      {list.map((work, i) => (
+        <a
+          class:list={['polaroid', `card-${i}`, { 'is-portrait': work.height > work.width }]}
+          href={localizePath(`/works/${work.slug}`, lang)}
+          style={`--rot:${rotations[i]}deg`}
+        >
+          <span class="pin" aria-hidden="true"></span>
+          <img
+            src={withBase(work.thumb)}
+            alt={work.title[lang]}
+            width={work.width}
+            height={work.height}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          <span class="caption">
+            <span class="cap-title">{work.title[lang]}</span>
+            <span class="cap-date mono">{formatDate(work.date, lang)}</span>
+          </span>
+        </a>
+      ))}
+      <span class="wall-note" aria-hidden="true">
+        <span class="note-date mono">{period}</span>
+        <span class="note-region">{s.region[lang]}</span>
+        <span class="note-count mono">{list.length} {t('series.works')}</span>
+      </span>
     </div>
   </section>
 
@@ -70,10 +117,13 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
   <script is:inline>
     (() => {
       const loader = document.getElementById('collection-loader');
-      const img = document.querySelector('.hero-cover img');
-      if (!loader || !img) return;
+      const img = document.querySelector('.memory-wall img');
+      if (!loader || !img) {
+        if (loader) loader.classList.add('is-done');
+        return;
+      }
 
-      const cover = img.closest('.hero-cover');
+      const cover = img.closest('.polaroid');
       const fill = loader.querySelector('.loader-track i');
       const pct = loader.querySelector('.loader-pct');
 
@@ -224,12 +274,54 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
       }, 4000);
     })();
   </script>
+
+  <script>
+    // 手记墙：把每枚照片图钉用细线连回地图上的拍摄点
+    const wall = document.querySelector('[data-wall]') as HTMLElement | null;
+    const threads = wall?.querySelector('[data-threads]') as SVGSVGElement | null;
+    const marker = wall?.querySelector('.wall-marker') as HTMLElement | null;
+
+    if (wall && threads && marker) {
+      const draw = () => {
+        const wr = wall.getBoundingClientRect();
+        const mr = marker.getBoundingClientRect();
+        const mx = mr.left - wr.left + mr.width / 2;
+        const my = mr.top - wr.top + mr.height / 2;
+
+        threads.setAttribute('viewBox', `0 0 ${wr.width} ${wr.height}`);
+
+        const paths: string[] = [];
+        wall.querySelectorAll('.pin').forEach((pin) => {
+          const pr = pin.getBoundingClientRect();
+          const x = pr.left - wr.left + pr.width / 2;
+          const y = pr.top - wr.top + pr.height / 2;
+          // 线自然下垂，略向中线收拢
+          const cx = (x + mx) / 2 + (x < mx ? -14 : 14);
+          const cy = (y + my) / 2 + 28;
+          paths.push(
+            `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}" />`
+          );
+        });
+        threads.innerHTML = paths.join('');
+      };
+
+      const schedule = () => requestAnimationFrame(draw);
+      schedule();
+      window.addEventListener('resize', schedule);
+      window.addEventListener('load', schedule, { once: true });
+      document.fonts?.ready.then(schedule);
+
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(schedule).observe(wall);
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style>
   .hero {
     padding-top: clamp(40px, 6vw, 80px);
-    padding-bottom: clamp(40px, 6vw, 80px);
+    padding-bottom: clamp(18px, 3vw, 32px);
   }
 
   .back {
@@ -241,11 +333,7 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
     color: var(--text);
   }
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    gap: clamp(30px, 5vw, 72px);
-    align-items: center;
+  .hero-text {
     margin-top: 32px;
   }
 
@@ -254,16 +342,228 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
   }
 
   .hero-text .lead {
-    margin-top: 22px;
+    margin-top: 20px;
+    max-width: 58ch;
   }
 
   .count {
-    margin-top: 26px;
+    margin-top: 22px;
     color: var(--text-faint);
   }
 
-  .hero, .gallery { max-width: 1440px; }
-  .hero-cover { min-width: 0; }
+  .hero, .gallery, .wall-section { max-width: 1440px; }
+
+  /* ---------- 拍摄手记墙 ---------- */
+  .wall-section {
+    padding-bottom: clamp(32px, 5vw, 60px);
+  }
+
+  .wall-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .wall-hint {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: var(--text-faint);
+  }
+
+  .memory-wall {
+    position: relative;
+    height: clamp(400px, 44vw, 580px);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 3px;
+    background-color: #17181c;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .memory-wall::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.58) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.32));
+  }
+
+  .wall-threads {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .wall-threads :global(path) {
+    fill: none;
+    stroke: #d8b78a;
+    stroke-width: 1.4;
+    opacity: 0.5;
+  }
+
+  .wall-marker {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 4;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+  }
+
+  .wall-marker-ring {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 171, 99, 0.7);
+    box-shadow: 0 0 0 7px rgba(228, 171, 99, 0.08);
+  }
+
+  .wall-marker-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e4ab63;
+    box-shadow: 0 0 10px rgba(228, 171, 99, 0.85);
+  }
+
+  .wall-marker-label {
+    position: absolute;
+    top: 21px;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    color: rgba(232, 220, 198, 0.65);
+    white-space: nowrap;
+  }
+
+  .polaroid {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: clamp(160px, 20vw, 268px);
+    padding: 9px 9px 0;
+    background: #f2eee6;
+    color: #1a1a1a;
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    transform: rotate(var(--rot, 0deg));
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+  }
+
+  .polaroid img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .caption {
+    display: grid;
+    gap: 2px;
+    padding: 8px 2px 10px;
+  }
+
+  .cap-title {
+    font-size: 10.5px;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+  }
+
+  .cap-date {
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+    opacity: 0.55;
+  }
+
+  .pin {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    z-index: 3;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6e4, #c98f3f 48%, #7a5220 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+
+  .polaroid:hover {
+    z-index: 10;
+    transform: rotate(var(--rot, 0deg)) translateY(-6px) scale(1.02);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.66);
+  }
+
+  .polaroid.is-portrait {
+    width: clamp(128px, 14vw, 184px);
+  }
+
+  .memory-wall.count-1 .card-0 { left: 12%; top: 16%; }
+  .memory-wall.count-2 .card-0 { left: 12%; top: 24%; }
+  .memory-wall.count-2 .card-1 { left: 62%; top: 14%; }
+  .memory-wall.count-3 .card-0 { left: 5%; top: 26%; }
+  .memory-wall.count-3 .card-1 { left: 21%; top: 8%; }
+  .memory-wall.count-3 .card-2 { left: 71%; top: 24%; }
+  .memory-wall .card-0.is-portrait { top: 12%; }
+
+  .wall-note {
+    position: absolute;
+    left: 40%;
+    bottom: 8%;
+    z-index: 3;
+    display: grid;
+    gap: 2px;
+    width: 178px;
+    padding: 13px 14px 12px;
+    background: #e9dfc6;
+    color: #3b352a;
+    transform: rotate(-2.5deg);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+  }
+
+  .wall-note::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 64px;
+    height: 17px;
+    margin-left: -32px;
+    background: rgba(236, 232, 220, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    transform: rotate(1.5deg);
+  }
+
+  .note-date {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .note-region {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    line-height: 1.3;
+  }
+
+  .note-count {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    opacity: 0.6;
+  }
   .gallery {
     --gap: clamp(20px, 3vw, 44px);
     display: grid;
@@ -280,13 +580,32 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
     margin-inline: auto;
   }
   @media (max-width: 760px) {
-    .hero-grid, .pair { grid-template-columns: minmax(0, 1fr); }
-    .hero-grid { gap: 24px; }
+    .pair { grid-template-columns: minmax(0, 1fr); }
     .pair { row-gap: 30px; }
     /* 手机端压缩图片显示尺寸：不再整幅铺满内容宽，按比例收窄后居中 */
-    .hero-cover,
     .plate-wrap { width: min(100%, 300px); justify-self: center; }
     .plate-wrap.portrait { width: min(70%, 230px); }
+
+    .memory-wall { height: 440px; }
+    .polaroid { width: 148px; padding: 6px 6px 0; }
+    .caption { padding: 6px 1px 8px; }
+    .cap-title { font-size: 9px; }
+    .cap-date { font-size: 7.5px; }
+    .wall-marker-label { display: none; }
+    .memory-wall.count-1 .card-0 { left: 6%; top: 16%; }
+    .memory-wall.count-2 .card-0 { left: 5%; top: 24%; }
+    .memory-wall.count-2 .card-1 { left: 53%; top: 8%; }
+    .memory-wall.count-3 .card-0 { left: 2%; top: 22%; }
+    .memory-wall.count-3 .card-1 { left: 54%; top: 6%; }
+    .memory-wall.count-3 .card-2 { left: 14%; top: 62%; }
+    .wall-note {
+      left: auto;
+      right: 3%;
+      bottom: 6%;
+      width: 132px;
+      padding: 10px 11px 9px;
+    }
+    .note-region { font-size: 13px; }
   }
   /* ---------- 进入系列页的全屏显影过渡 ---------- */
   .collection-loader {
@@ -344,12 +663,20 @@ const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => r
     box-shadow: 0 0 14px rgba(229, 201, 164, 0.55);
   }
 
-  .hero-cover.is-gated :global(.media) {
+  .polaroid.is-gated img {
     opacity: 0;
     transition: opacity 0.9s var(--ease);
   }
 
-  .hero-cover.is-gated.is-ready :global(.media) {
+  .polaroid.is-gated.is-ready img {
     opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid,
+    .polaroid:hover {
+      transition: none;
+      transform: rotate(var(--rot, 0deg));
+    }
   }
 </style>

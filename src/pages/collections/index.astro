@@ -2,46 +2,120 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { series } from '../../data/series';
 import { works } from '../../data/works';
-import { useTranslations, localizePath, withBase } from '../../i18n/utils';
+import { useTranslations, localizePath, withBase, formatDate } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
 
 const { lang = 'zh' } = Astro.props as { lang?: Lang };
 const t = useTranslations(lang);
 
-const points = series.map((s) => {
-  const items = works.filter((w) => w.series === s.slug);
+// 底图对应的经纬度范围，标记按同一线性比例摆放
+const BBOX = { minLon: 102.6, maxLon: 109.3, minLat: 32.4, maxLat: 35.9 };
+
+type Pos = [number, number];
+
+// 每个拍摄地一组照片，组内轻微错叠，组与组之间留出空隙
+const BASES: Record<string, { d: Pos; m: Pos }> = {
+  pingan: { d: [8, 4], m: [2, 2] },
+  guanshan: { d: [62, 4], m: [52, 3] },
+  jiuzhaigou: { d: [6, 50], m: [2, 40] },
+  xianyou: { d: [64, 52], m: [50, 64] },
+};
+
+const STEP = { d: [9, 3] as Pos, m: [6, 2] as Pos };
+
+const NOTE_LAYOUT: Record<string, { d: Pos; m: Pos }> = {
+  pingan: { d: [40, 2], m: [2, 27] },
+  guanshan: { d: [78, 38], m: [57, 29] },
+  jiuzhaigou: { d: [40, 80], m: [2, 66] },
+  xianyou: { d: [82, 71], m: [55, 82] },
+};
+
+const markers = series.map((s) => {
+  const [lat, lon] = s.coords;
   return {
-    slug: s.slug,
+    name: s.name[lang],
+    x: ((lon - BBOX.minLon) / (BBOX.maxLon - BBOX.minLon)) * 100,
+    y: ((BBOX.maxLat - lat) / (BBOX.maxLat - BBOX.minLat)) * 100,
+  };
+});
+
+const rotations = [-3.5, 2, -2.5, 3, -2, 3.5, -3, 2.5, -3.5, 2];
+
+const wallPoints = series.flatMap((s, seriesIndex) => {
+  const items = works
+    .filter((w) => w.series === s.slug)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const base = BASES[s.slug];
+  return items.map((w, i) => {
+    const d: Pos = [base.d[0] + i * STEP.d[0], base.d[1] + i * STEP.d[1]];
+    const m: Pos = [base.m[0] + i * STEP.m[0], base.m[1] + i * STEP.m[1]];
+    return {
+      name: w.title[lang],
+      date: formatDate(w.date, lang),
+      href: localizePath(`/works/${w.slug}`, lang),
+      cover: withBase(w.thumb),
+      portrait: w.height > w.width,
+      marker: seriesIndex,
+      dx: d[0],
+      dy: d[1],
+      mx: m[0],
+      my: m[1],
+      rot: rotations[(seriesIndex * 3 + i) % rotations.length],
+    };
+  });
+});
+
+const notes = series.map((s) => {
+  const items = works.filter((w) => w.series === s.slug);
+  const dates = items.map((w) => w.date).sort();
+  const period =
+    dates[0] === dates[dates.length - 1]
+      ? formatDate(dates[0], lang)
+      : `${formatDate(dates[0], lang)} – ${formatDate(dates[dates.length - 1], lang)}`;
+  return {
+    key: s.slug,
     name: s.name[lang],
     region: s.region[lang],
-    coords: s.coords,
+    period,
     count: items.length,
-    href: localizePath(`/collections/${s.slug}`, lang),
+    d: NOTE_LAYOUT[s.slug].d,
+    m: NOTE_LAYOUT[s.slug].m,
+    rot: series.indexOf(s) % 2 ? 2 : -2,
   };
 });
 ---
 
 <BaseLayout lang={lang} title={t('series.title')} description={t('series.lead')} section="photo">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <section class="page-head container-wide reveal">
     <p class="kicker">{t('photo.series')}</p>
     <h1 class="display">{t('series.title')}</h1>
     <p class="lead head-lead">{t('series.lead')}</p>
   </section>
 
-  <section class="container-wide list">
+  <section class="container-wide series-grid">
     {series.map((s, i) => {
       const cover = works.find((w) => w.slug === s.cover)!;
       const count = works.filter((w) => w.series === s.slug).length;
+      const coverLarge = cover.image.replace('.webp', '-1600.webp');
       return (
-        <a class="row reveal" href={localizePath(`/collections/${s.slug}`, lang)}>
-          <span class="num mono">{String(i + 1).padStart(2, '0')}</span>
-          <span class="thumb" style={`background:${s.color}`}>
-            <img src={withBase(cover.thumb)} alt={s.name[lang]} loading="lazy" decoding="async" />
+        <a class="card reveal" href={localizePath(`/collections/${s.slug}`, lang)} style={`--tint:${s.color}`}>
+          <span class="media">
+            <img
+              src={withBase(coverLarge)}
+              srcset={`${withBase(cover.thumb)} 1100w, ${withBase(coverLarge)} 1600w`}
+              sizes="(max-width: 820px) 100vw, 50vw"
+              alt={s.name[lang]}
+              width={cover.width}
+              height={cover.height}
+              loading={i < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
           </span>
-          <span class="text">
+          <span class="shade" aria-hidden="true"></span>
+          <span class="index mono numeric">{String(i + 1).padStart(2, '0')}</span>
+          <span class="meta mono">{s.region[lang]} · {count} {t('series.works')}</span>
+          <span class="body">
             <span class="name">{s.name[lang]}</span>
-            <span class="region mono">{s.region[lang]} · {count} {t('series.works')}</span>
             <span class="desc">{s.desc[lang]}</span>
           </span>
           <span class="go" aria-hidden="true">→</span>
@@ -50,73 +124,94 @@ const points = series.map((s) => {
     })}
   </section>
 
-  <section class="container-wide map-sec">
+  <section class="container-wide map-sec" id="atlas">
     <div class="map-head reveal">
       <p class="kicker">{t('atlas.title')}</p>
       <p class="map-lead">{t('atlas.lead')}</p>
       <p class="mono hint">{t('atlas.hint')}</p>
     </div>
-    <div class="map-wrap reveal">
-      <div
-        id="map"
-        style="height: clamp(360px, 58vh, 620px)"
-        data-points={JSON.stringify(points)}
-        data-no-network={t('atlas.noNetwork')}
-      ></div>
-      <p class="map-fallback mono" id="map-fallback">{t('atlas.loading')}</p>
+    <div
+      class="memory-wall overview-wall reveal"
+      data-wall
+      style={`background-image:url(${withBase('/images/atlas/overview.jpg')})`}
+    >
+      <svg class="wall-threads" data-threads aria-hidden="true"></svg>
+      {markers.map((m) => (
+        <span class="wall-marker" style={`left:${m.x}%;top:${m.y}%`} aria-hidden="true">
+          <span class="wall-marker-ring"></span>
+          <span class="wall-marker-dot"></span>
+          <span class="wall-marker-label mono">{m.name}</span>
+        </span>
+      ))}
+      {wallPoints.map((p) => (
+        <a
+          class:list={['polaroid', { 'is-portrait': p.portrait }]}
+          href={p.href}
+          data-marker={p.marker}
+          style={`--rot:${p.rot}deg;--dx:${p.dx}%;--dy:${p.dy}%;--mx:${p.mx}%;--my:${p.my}%`}
+        >
+          <span class="pin" aria-hidden="true"></span>
+          <img src={p.cover} alt={p.name} loading="lazy" decoding="async" title={p.name} />
+        </a>
+      ))}
+      {notes.map((n) => (
+        <span
+          class="wall-note"
+          style={`--dx:${n.d[0]}%;--dy:${n.d[1]}%;--mx:${n.m[0]}%;--my:${n.m[1]}%;--nrot:${n.rot}deg`}
+        >
+          <span class="note-name">{n.name}</span>
+          <span class="note-region">{n.region}</span>
+          <span class="note-date mono">{n.period}</span>
+        </span>
+      ))}
     </div>
   </section>
 
-  <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const el = document.getElementById('map');
-    const fallback = document.getElementById('map-fallback');
-    const noNetwork = el?.dataset.noNetwork || '';
+    // 手记墙：每张系列照片用细线连回自己的拍摄地
+    const wall = document.querySelector('[data-wall]') as HTMLElement | null;
+    const threads = wall?.querySelector('[data-threads]') as SVGSVGElement | null;
 
-    const init = () => {
-      const L = (window as any).L;
-      if (!L || !el) {
-        if (fallback) fallback.textContent = noNetwork;
-        return;
+    if (wall && threads) {
+      const draw = () => {
+        const wr = wall.getBoundingClientRect();
+        threads.setAttribute('viewBox', `0 0 ${wr.width} ${wr.height}`);
+
+        const markers = Array.from(wall.querySelectorAll('.wall-marker'));
+        const paths: string[] = [];
+
+        wall.querySelectorAll('.polaroid').forEach((card) => {
+          const index = Number((card as HTMLElement).dataset.marker || 0);
+          const marker = markers[index] as HTMLElement | undefined;
+          const pin = card.querySelector('.pin');
+          if (!marker || !pin) return;
+
+          const mr = marker.getBoundingClientRect();
+          const pr = pin.getBoundingClientRect();
+          const x = pr.left - wr.left + pr.width / 2;
+          const y = pr.top - wr.top + pr.height / 2;
+          const mx = mr.left - wr.left + mr.width / 2;
+          const my = mr.top - wr.top + mr.height / 2;
+          const cx = (x + mx) / 2 + (x < mx ? -12 : 12);
+          const cy = (y + my) / 2 + 26;
+          paths.push(
+            `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}" />`
+          );
+        });
+
+        threads.innerHTML = paths.join('');
+      };
+
+      const schedule = () => requestAnimationFrame(draw);
+      schedule();
+      window.addEventListener('resize', schedule);
+      window.addEventListener('load', schedule, { once: true });
+      document.fonts?.ready.then(schedule);
+
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(schedule).observe(wall);
       }
-
-      const points = JSON.parse(el.dataset.points || '[]');
-      const map = L.map(el, {
-        zoomControl: true,
-        scrollWheelZoom: false,
-        attributionControl: true,
-      }).setView([34.4, 105.6], 5);
-
-      L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
-          maxZoom: 16,
-        }
-      ).addTo(map);
-
-      for (const p of points) {
-        const marker = L.circleMarker([p.coords[0], p.coords[1]], {
-          radius: 7,
-          color: '#ec4899',
-          weight: 1.5,
-          fillColor: '#ec4899',
-          fillOpacity: 0.35,
-        }).addTo(map);
-
-        marker.bindPopup(
-          `<a href="${p.href}" style="color:#111;font-family:var(--font-body);text-decoration:none;">
-             <strong>${p.name}</strong><br/>
-             <span style="font-size:12px;opacity:.7">${p.region} · ${p.count}</span>
-           </a>`
-        );
-      }
-
-      if (fallback) fallback.remove();
-    };
-
-    if ((window as any).L) init();
-    else window.addEventListener('load', init, { once: true });
+    }
   </script>
 </BaseLayout>
 
@@ -161,148 +256,343 @@ const points = series.map((s) => {
     color: var(--text-faint);
   }
 
-  .map-wrap {
+  /* ---------- 观星手记墙 ---------- */
+  .memory-wall {
     position: relative;
-  }
-
-  #map {
-    border: 1px solid var(--line);
-    background: #0a0d14;
-    z-index: 1;
+    height: clamp(420px, 46vw, 560px);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 3px;
+    background-color: #17181c;
+    background-size: 100% 100%;
+    background-position: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
     scroll-margin-top: calc(var(--head-h, var(--nav-h)) + 16px);
   }
 
-  #map :global(.leaflet-container) {
-    background: #0a0d14;
-  }
-
-  #map :global(.leaflet-popup-content-wrapper),
-  #map :global(.leaflet-popup-tip) {
-    background: #f3f4f8;
-    border-radius: 3px;
-  }
-
-  #map :global(.leaflet-control-attribution) {
-    background: rgba(6, 7, 11, 0.7);
-    color: #626a7d;
-    font-size: 10px;
-  }
-
-  #map :global(.leaflet-control-attribution a) {
-    color: #9aa2b4;
-  }
-
-  #map :global(.leaflet-bar a) {
-    background: #0c0f18;
-    color: #eef0f6;
-    border-color: rgba(255, 255, 255, 0.12);
-  }
-
-  .map-fallback {
+  .memory-wall::after {
+    content: '';
     position: absolute;
     inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-faint);
+    z-index: 0;
     pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 50% 45%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.58) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.32));
   }
 
-  .list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--line);
+  .wall-threads {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
   }
 
-  .row {
+  .wall-threads :global(path) {
+    fill: none;
+    stroke: #d8b78a;
+    stroke-width: 1.4;
+    opacity: 0.5;
+  }
+
+  .wall-marker {
+    position: absolute;
+    z-index: 4;
+    transform: translate(-50%, -50%);
     display: grid;
-    grid-template-columns: 48px 220px 1fr 32px;
-    gap: clamp(20px, 3vw, 44px);
-    align-items: center;
-    padding-block: clamp(24px, 3vw, 38px);
-    border-bottom: 1px solid var(--line);
-    transition: background 0.4s var(--ease);
+    place-items: center;
   }
 
-  .row:hover {
-    background: rgba(255, 255, 255, 0.02);
+  .wall-marker-ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(228, 171, 99, 0.7);
+    box-shadow: 0 0 0 7px rgba(228, 171, 99, 0.08);
   }
 
-  .num {
-    color: var(--text-faint);
-    align-self: start;
-    padding-top: 6px;
+  .wall-marker-dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e4ab63;
+    box-shadow: 0 0 10px rgba(228, 171, 99, 0.85);
   }
 
-  .thumb {
+  .wall-marker-label {
+    display: none;
+  }
+
+  .polaroid {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    width: clamp(130px, 14vw, 190px);
+    padding: 8px;
+    background: #f2eee6;
+    color: #1a1a1a;
+    text-decoration: none;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    transform: rotate(var(--rot, 0deg));
+    transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+  }
+
+  .polaroid img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pin {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    z-index: 3;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6e4, #c98f3f 48%, #7a5220 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+
+  .polaroid:hover {
+    z-index: 10;
+    transform: rotate(var(--rot, 0deg)) translateY(-6px) scale(1.02);
+    box-shadow: 0 22px 44px rgba(0, 0, 0, 0.66);
+  }
+
+  .polaroid:focus-visible {
+    outline: 2px solid var(--warm);
+    outline-offset: 3px;
+  }
+
+  .overview-wall .polaroid {
+    left: var(--dx);
+    top: var(--dy);
+    width: clamp(110px, 11vw, 150px);
+  }
+
+  .overview-wall .polaroid.is-portrait {
+    width: clamp(84px, 8vw, 110px);
+  }
+
+  .wall-note {
+    position: absolute;
+    left: var(--dx);
+    top: var(--dy);
+    z-index: 3;
+    display: grid;
+    gap: 2px;
+    width: 112px;
+    padding: 9px 10px 9px;
+    background: #e9dfc6;
+    color: #3b352a;
+    transform: rotate(var(--nrot, -2deg));
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+  }
+
+  .wall-note::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 56px;
+    height: 16px;
+    margin-left: -28px;
+    background: rgba(236, 232, 220, 0.4);
+    border-left: 1px solid rgba(255, 255, 255, 0.22);
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    transform: rotate(1.5deg);
+  }
+
+  .note-name {
+    font-family: var(--font-heading);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .note-region {
+    font-size: 9.5px;
+    opacity: 0.75;
+  }
+
+  .note-date {
+    font-size: 7.5px;
+    letter-spacing: 0.02em;
+    opacity: 0.7;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid,
+    .polaroid:hover {
+      transition: none;
+      transform: rotate(var(--rot, 0deg));
+    }
+  }
+
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(12px, 1.8vw, 22px);
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+
+  .card {
+    position: relative;
     display: block;
     overflow: hidden;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 3 / 2;
+    background: var(--tint, #10141c);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 4px;
   }
 
-  .thumb img {
+  .media {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 1s var(--ease);
-    opacity: 0.9;
+    opacity: 0.88;
+    transition: transform 1.2s var(--ease), opacity 0.6s var(--ease);
   }
 
-  .row:hover .thumb img {
-    transform: scale(1.05);
+  .shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(2, 3, 6, 0.22) 0%,
+      rgba(2, 3, 6, 0) 42%,
+      rgba(2, 3, 6, 0.82) 100%
+    );
+    pointer-events: none;
+  }
+
+  .card:hover .media img {
+    transform: scale(1.045);
     opacity: 1;
   }
 
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .index {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.72);
+  }
+
+  .meta {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.62);
+  }
+
+  .body {
+    position: absolute;
+    left: 18px;
+    right: 46px;
+    bottom: 18px;
+    display: grid;
+    gap: 6px;
   }
 
   .name {
-    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    line-height: 1.2;
     letter-spacing: -0.02em;
-  }
-
-  .region {
-    color: var(--text-faint);
+    color: #f6f3ee;
   }
 
   .desc {
-    font-size: 13.5px;
-    line-height: 1.75;
-    color: var(--text-dim);
-    max-width: 52ch;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(240, 236, 229, 0.68);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-width: 46ch;
   }
 
   .go {
-    color: var(--text-faint);
+    position: absolute;
+    right: 18px;
+    bottom: 22px;
+    color: rgba(255, 255, 255, 0.72);
     transition: transform 0.4s var(--ease), color 0.4s var(--ease);
   }
 
-  .row:hover .go {
+  .card:hover .go {
     transform: translateX(6px);
     color: var(--warm);
   }
 
+  .card:focus-visible {
+    outline: 2px solid var(--warm);
+    outline-offset: 3px;
+  }
+
   @media (max-width: 820px) {
-    .row {
+    .series-grid {
       grid-template-columns: 1fr;
-      gap: 16px;
     }
-    .num {
-      display: none;
+    .card {
+      aspect-ratio: 4 / 3;
     }
-    .go {
-      display: none;
-    }
-    /* 手机端压缩系列封面图显示尺寸并居中，避免整幅铺满后过高 */
-    .thumb {
-      width: min(100%, 300px);
-      margin-inline: auto;
+    .desc {
+      font-size: 12.5px;
     }
     .hint {
       margin-left: 0;
+    }
+
+    .memory-wall {
+      height: 720px;
+    }
+    .polaroid {
+      width: 120px;
+      padding: 6px;
+    }
+    .wall-marker-label {
+      display: none;
+    }
+    .overview-wall .polaroid {
+      left: var(--mx);
+      top: var(--my);
+      width: 88px;
+    }
+    .overview-wall .polaroid.is-portrait {
+      width: 70px;
+    }
+    .wall-note {
+      left: var(--mx);
+      top: var(--my);
+      width: 86px;
+      padding: 7px 8px 7px;
+    }
+    .note-name {
+      font-size: 10.5px;
+    }
+    .note-region {
+      font-size: 8.5px;
+    }
+    .note-date {
+      font-size: 7.5px;
     }
   }
 </style>

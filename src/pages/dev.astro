@@ -12,13 +12,14 @@ const t = useTranslations(lang);
 <BaseLayout lang={lang} title={t('nav.dev')} description={t('dev.lead')} section="dev" accent="cool">
   <section class="hero container-wide reveal">
     <p class="kicker">{t('dev.kicker')}</p>
+    <p class="hero-id mono">{t('dev.identity')}</p>
     <h1 class="display-lg hero-title">{t('dev.title')}</h1>
     <p class="lead hero-lead">{t('dev.lead')}</p>
 
     <div class="terminal mono" aria-hidden="true" data-terminal>
       <span class="line"><span class="prompt">~</span> <span id="terminal-cmd">site --info</span><span class="cursor">▊</span></span>
-      <span class="out" data-out>astro 5 · typescript · css · canvas</span>
-      <span class="out" data-out>16 routes · 2 languages · 0 backend</span>
+      <span class="out" data-out>{t('dev.terminal1')}</span>
+      <span class="out" data-out>{t('dev.terminal2')}</span>
     </div>
   </section>
 
@@ -79,8 +80,15 @@ const t = useTranslations(lang);
     padding-bottom: clamp(50px, 7vw, 90px);
   }
 
+  .hero-id {
+    margin-top: 18px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
   .hero-title {
-    margin-top: 22px;
+    margin-top: 12px;
     max-width: 16ch;
     font-size: clamp(2.2rem, 5vw, 4.2rem);
     line-height: 1.1;

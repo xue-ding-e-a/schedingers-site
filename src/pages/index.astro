@@ -61,6 +61,11 @@ const photoHref = localizePath('/photo/', lang);
       <h1 class="portal-title">
         <span class="typewriter-text grad-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
       </h1>
+      <p class="portal-id mono">
+        <span class="portal-name">{t('portal.name')}</span>
+        <span class="portal-div" aria-hidden="true">·</span>
+        <span>{t('portal.identity')}</span>
+      </p>
       <p class="portal-lead">{t('portal.desc')}</p>
     </div>
 
@@ -90,6 +95,10 @@ const photoHref = localizePath('/photo/', lang);
 
     <footer class="portal-foot">
       <span class="mono">{t('portal.footer')}</span>
+      <span class="portal-links mono">
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <a href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
+      </span>
       <span class="mono">© {new Date().getFullYear()} {SITE.author[lang]}</span>
     </footer>
   </div>
@@ -383,8 +392,27 @@ const photoHref = localizePath('/photo/', lang);
     }
   }
 
+  .portal-id {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+
+  .portal-name {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .portal-div {
+    color: var(--text-faint);
+  }
+
   .portal-lead {
-    margin-top: 26px;
+    margin-top: 18px;
     max-width: 30em;
     font-size: clamp(0.98rem, 1.3vw, 1.1rem);
     line-height: 1.9;
@@ -488,6 +516,20 @@ const photoHref = localizePath('/photo/', lang);
     flex-wrap: wrap;
     padding-top: 20px;
     color: var(--text-faint);
+  }
+
+  .portal-links {
+    display: flex;
+    gap: 18px;
+  }
+
+  .portal-links a {
+    color: var(--text-faint);
+    transition: color 0.3s var(--ease);
+  }
+
+  .portal-links a:hover {
+    color: var(--text);
   }
 
   @media (max-width: 760px) {
