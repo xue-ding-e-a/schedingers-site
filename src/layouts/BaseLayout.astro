@@ -31,7 +31,7 @@ const t = useTranslations(lang);
 const crossProgress = 0.42;
 const crossOffset = 1 / Math.hypot(0.5 / 27, Math.sqrt(0.75) / 10.5);
 const adoptStoredWorld = chrome && section === 'neutral';
-const themeColor = section === 'dev' ? '#fffdf8' : section === 'photo' ? '#000000' : '#0f172a';
+const themeColor = section === 'dev' ? '#fffdf8' : section === 'photo' ? '#000308' : '#0f172a';
 
 const path = stripBase(Astro.url.pathname);
 const basePath = path.startsWith('/en') ? path.slice(3) || '/' : path;
@@ -285,7 +285,7 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
           if (meta) {
             meta.setAttribute(
               'content',
-              root.dataset.world === 'dev' ? '#fffdf8' : root.dataset.world === 'photo' ? '#000000' : '#0f172a'
+              root.dataset.world === 'dev' ? '#fffdf8' : root.dataset.world === 'photo' ? '#000308' : '#0f172a'
             );
           }
         } catch (e) {}
@@ -319,6 +319,19 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
     )}
   </head>
   <body class:list={['page', `accent-${accent}`, { 'world-aware': preserveWorldNav }]}>
+    {(section === 'photo' || adoptStoredWorld) && (
+      <canvas id="photo-sky" aria-hidden="true"></canvas>
+    )}
+    <script>
+      import { showSky } from '../scripts/astra/sky.js';
+      const sky = document.querySelector('html[data-world="photo"] #photo-sky');
+      if (sky instanceof HTMLCanvasElement) {
+        showSky(sky, (canvas, width, height) => {
+          document.body.style.backgroundImage = `url(${canvas.toDataURL()})`;
+          document.body.style.backgroundSize = `${width}px ${height}px`;
+        });
+      }
+    </script>
     {
       /* 抵达页的首帧直接接续来源页的轨道交点 */
       chrome && (

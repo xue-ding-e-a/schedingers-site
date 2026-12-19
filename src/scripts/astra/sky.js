@@ -20,7 +20,7 @@ const palette = [
   [166,199,217], [170,202,219], [174,205,221], [177,207,222], [180,209,223],
 ];
 
-export function showSky(canvas) {
+export function showSky(canvas, onDraw) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const observer = new ResizeObserver(() => {
@@ -54,6 +54,7 @@ export function showSky(canvas) {
         }
       }
     });
+    onDraw?.(canvas, w, h);
   });
   observer.observe(canvas);
 }
