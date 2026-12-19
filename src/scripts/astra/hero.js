@@ -566,12 +566,12 @@ function ac({ pathLayout: a, backgroundColor: h2 = "#000000", ariaLabel: i2, sce
       return document.addEventListener("visibilitychange", a3), () => document.removeEventListener("visibilitychange", a3);
     }, []), a2;
   })(), aI2 = !l2 && !aF2 && aG2 && aH2, aJ2 = (a2) => {
-    let b2 = a2.currentTarget.getBoundingClientRect();
+    let b2 = scenePointer(a2, a2.currentTarget);
     if ("hover-drift" === P2) {
-      let c2 = a2.clientX - b2.left, d = a2.clientY - b2.top, e = aC2.current.stroke, f = s.rB.clamp;
+      let c2 = b2.x, d = b2.y, e = aC2.current.stroke, f = s.rB.clamp;
       aC2.current.stroke = { x: c2, y: d, dx: e ? f(e.dx + f(c2 - e.x, -60, 60), -80, 80) : 0, dy: e ? f(e.dy + f(d - e.y, -60, 60), -80, 80) : 0 };
     }
-    aC2.current.active = true, aC2.current.x = (a2.clientX - b2.left) / Math.max(b2.width, 1) * 2 - 1, aC2.current.y = -(2 * ((a2.clientY - b2.top) / Math.max(b2.height, 1))) + 1, av2.current?.();
+    aC2.current.active = true, aC2.current.x = b2.x / Math.max(b2.width, 1) * 2 - 1, aC2.current.y = 1 - 2 * b2.y / Math.max(b2.height, 1), av2.current?.();
   }, aK2 = () => {
     aC2.current.stroke = null, aC2.current.active = false, av2.current?.();
   }, aL2 = (a2, b2) => {
@@ -676,7 +676,7 @@ function ac({ pathLayout: a, backgroundColor: h2 = "#000000", ariaLabel: i2, sce
       return;
     }
     aL2(a2.pointerId, a2.currentTarget);
-  }, ref: as2, role: "img", children: [(0, b.jsx)(g.f, { "aria-hidden": "true", camera: { far: 40, near: 0.1, position: [0, 1.2, 12] }, className: O.default.canvas, dpr: void 0 === T2 ? ar2 : Math.min(T2, ar2[1]), fallback: null, frameloop: S2 ? "never" : aI2 ? "always" : "demand", gl: { alpha: false, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: S2, toneMapping: s.c2, toneMappingExposure: 1 }, onCreated: ({ gl: a2 }) => {
+  }, ref: as2, role: "img", children: [(0, b.jsx)(g.f, { resize: { offsetSize: true }, "aria-hidden": "true", camera: { far: 40, near: 0.1, position: [0, 1.2, 12] }, className: O.default.canvas, dpr: void 0 === T2 ? ar2 : Math.min(T2, ar2[1]), fallback: null, frameloop: S2 ? "never" : aI2 ? "always" : "demand", gl: { alpha: false, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: S2, toneMapping: s.c2, toneMappingExposure: 1 }, onCreated: ({ gl: a2 }) => {
     a2.outputColorSpace = s.nj, a2.setClearColor(0, 1);
   }, orthographic: true, children: (0, b.jsx)(c.Suspense, { fallback: null, children: (0, b.jsx)(ae, { postprocessing: true, pathLayout: a, backgroundColor: h2, sceneContent: j2, sceneOccluders: k2, paused: l2, trailDispersion: m, minimumParticleSize: n, accretionExhale: o, animationPlaying: p, animationPreset: r, animationRestartKey: t2, bloomIntensity: u2, sunBloomIntensity: v2, sunSurfaceSpeed: w2, sunLensFlare: x2, sceneFrame: z2, colorMode: C2, colorPalette: D2, colorPaletteColors: E2, dirtyGlass: F2, grow: J2, interaction: N2, interactionMode: P2, lensFlare: Q2, loop: R2, orbitalDust: V2, pathShapeFrameRef: aB2, pathShapeScatter: W2, horizontalRotationOnly: _2, rotationDispersion: aa2, maxExpansion: ab2, pointerStateRef: aC2, reducedMotion: aF2, renderDriver: U2, requestRenderRef: av2, returningToFaceRef: au2, rotationDepth: af2, scrollEffects: ah2, scrollProgressRef: az2, scrollStarDriftSpeed: ai2, showCenterCluster: al2, showCelestialBodies: am2, stars: ao2, targetSpinRef: at2 }) }) }), null] });
 }
@@ -2161,6 +2161,15 @@ function aR({ guides: a, orbitAge: d, handles: e, hover: f, intro: g2, onReady: 
   }, -1), (0, b.jsxs)(b.Fragment, { children: [(0, b.jsxs)("points", { frustumCulled: false, children: [(0, b.jsxs)("bufferGeometry", { ref: r, children: [(0, b.jsx)("bufferAttribute", { attach: "attributes-position", args: [A2.positions, 3] }), (0, b.jsx)("bufferAttribute", { attach: "attributes-color", args: [A2.colors, 3] }), (0, b.jsx)("bufferAttribute", { attach: "attributes-starSize", args: [A2.sizes, 1] }), (0, b.jsx)("bufferAttribute", { attach: "attributes-brightness", args: [A2.brightness, 1] })] }), (0, b.jsx)("shaderMaterial", { ref: y2, vertexShader: aP, fragmentShader: N, uniforms: B2, vertexColors: true, transparent: true, depthWrite: false, blending: s.tq, toneMapped: false })] }), (0, b.jsxs)("group", { ref: o, children: [(0, b.jsx)(aQ, { hover: f, x: 859, y: 251, radius: 0.86, color: l2, intro: g2, start: 0.6 }), (0, b.jsx)("group", { position: ay(859, 251, 0.6), children: (0, b.jsx)(aN, { radius: 26 * 10.9 / 764, color: l2, playing: false, bloomIntensity: 0.5, revealRef: z2, surfaceRef: n }) })] }), (0, b.jsx)("group", { ref: p, children: (0, b.jsx)(aQ, { hover: f, star: true, x: 472, y: 530, radius: 0.56, color: m, intro: g2, start: 1.77 }) })] });
 }
 let aT = { ...$, density: 1.2, spread: 0.3, intensity: 1.4 }, aU = { ...K, enabled: false }, aV = { ...M, profile: "starburst", secondaryScale: 0.55, maxStarburstRadius: 28, intensity: 0.4, secondary: 0.7, streakLength: 0.095 }, aW = { ...L, density: 3.4, size: 1.65, flowSpeed: 0.55, flowInward: false, scatter: 0.36, densityFalloff: 0.08, sizeFalloff: 0.12, twinkleSpeed: 0.45 };
+// Undo the portrait canvas rotation before applying the desktop physics.
+const portrait = matchMedia('(max-width: 760px) and (orientation: portrait)');
+function scenePointer(event, element) {
+  const rect = element.getBoundingClientRect();
+  const x = event.clientX - rect.left, y = event.clientY - rect.top;
+  return portrait.matches
+    ? { x: y, y: rect.width - x, width: rect.height, height: rect.width }
+    : { x, y, width: rect.width, height: rect.height };
+}
 function AstraSolHero({ intro: a }) {
   let [d, e] = (0, c.useState)(false), [f, g2] = (0, c.useState)(false), h2 = (0, c.useCallback)(() => e(true), []), i2 = (0, c.useRef)(null), j2 = (0, c.useMemo)(() => [i2], []), k2 = (0, c.useMemo)(() => ({ gold: aE(), blue: aE() }), []), l2 = (0, c.useRef)(1), m = (0, c.useRef)(null), n = (0, c.useRef)(null), o = (0, c.useRef)({ x: 0, y: 0, active: false }), p = (0, c.useMemo)(() => {
     let b2, c2;
@@ -2170,8 +2179,9 @@ function AstraSolHero({ intro: a }) {
     if (!a2.isPrimary || 0 !== a2.button || l2.current < 1 || m.current) return;
     let c2 = k2[b2], d2 = n.current?.getBoundingClientRect();
     if (!d2?.height) return;
-    let e2 = 10.9 / d2.height;
-    m.current = { id: a2.pointerId, color: b2, x: a2.clientX - c2.tip.x / e2, y: a2.clientY + c2.tip.y / e2 }, c2.tipVelocity.multiplyScalar(0.18), c2.bendVelocity.multiplyScalar(0.18), c2.held = true, c2.target.copy(c2.tip), a2.currentTarget.setPointerCapture(a2.pointerId), o.current.active = false;
+    const point = scenePointer(a2, n.current.parentElement);
+    let e2 = 10.9 / (portrait.matches ? d2.width : d2.height);
+    m.current = { id: a2.pointerId, color: b2, x: point.x - c2.tip.x / e2, y: point.y + c2.tip.y / e2 }, c2.tipVelocity.multiplyScalar(0.18), c2.bendVelocity.multiplyScalar(0.18), c2.held = true, c2.target.copy(c2.tip), a2.currentTarget.setPointerCapture(a2.pointerId), o.current.active = false;
   }
   function r(a2) {
     if (a2.pointerId !== m.current?.id) return;
@@ -2179,15 +2189,15 @@ function AstraSolHero({ intro: a }) {
     b2.held && (b2.held = false, b2.target.set(0, 0)), m.current = null;
   }
   return (0, b.jsxs)("div", { className: aS.default.hero, "data-ready": d, "data-stars-revealed": f, onPointerMove: function(a2) {
-    let b2 = a2.currentTarget.getBoundingClientRect(), c2 = m.current;
+    let b2 = scenePointer(a2, a2.currentTarget), c2 = m.current;
     if (!c2) {
-      o.current = { x: (a2.clientX - b2.left) / b2.width * 2 - 1, y: 1 - (a2.clientY - b2.top) / b2.height * 2, active: "mouse" === a2.pointerType && !a2.buttons };
+      o.current = { x: b2.x / b2.width * 2 - 1, y: 1 - b2.y / b2.height * 2, active: "mouse" === a2.pointerType && !a2.buttons };
       return;
     }
     if (a2.pointerId !== c2.id || !k2[c2.color].held) return;
     let d2 = n.current?.getBoundingClientRect();
     if (!d2?.height) return;
-    let e2 = 10.9 / d2.height, f2 = Math.min(b2.right, Math.max(b2.left, a2.clientX)), g3 = Math.min(b2.bottom, Math.max(b2.top, a2.clientY));
+    let e2 = 10.9 / (portrait.matches ? d2.width : d2.height), f2 = Math.min(b2.width, Math.max(0, b2.x)), g3 = Math.min(b2.height, Math.max(0, b2.y));
     k2[c2.color].target.set((f2 - c2.x) * e2, (c2.y - g3) * e2);
   }, onPointerUp: r, onPointerCancel: r, onLostPointerCapture: r, onPointerLeave: () => {
     o.current.active = false;
