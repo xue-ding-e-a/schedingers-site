@@ -566,7 +566,9 @@ function ac({ pathLayout: a, backgroundColor: h2 = "#000000", ariaLabel: i2, sce
       return document.addEventListener("visibilitychange", a3), () => document.removeEventListener("visibilitychange", a3);
     }, []), a2;
   })(), aI2 = !l2 && !aF2 && aG2 && aH2, aJ2 = (a2) => {
-    let b2 = scenePointer(a2, a2.currentTarget);
+    const touch = a2.touches;
+    if (touch && touch.length !== 1) return aK2();
+    let b2 = scenePointer(touch ? touch[0] : a2, a2.currentTarget);
     if ("hover-drift" === P2) {
       let c2 = b2.x, d = b2.y, e = aC2.current.stroke, f = s.rB.clamp;
       aC2.current.stroke = { x: c2, y: d, dx: e ? f(e.dx + f(c2 - e.x, -60, 60), -80, 80) : 0, dy: e ? f(e.dy + f(d - e.y, -60, 60), -80, 80) : 0 };
@@ -653,8 +655,11 @@ function ac({ pathLayout: a, backgroundColor: h2 = "#000000", ariaLabel: i2, sce
       window.removeEventListener("resize", a2), window.removeEventListener("scroll", a2);
     };
   }, [aF2, ag2, ah2, aj2, ak2]), (0, b.jsxs)("div", { className: O.default.root, "data-dragging": aD2 ? "true" : void 0, "data-interaction": P2, "data-interactive": aF2 || "none" === P2 ? void 0 : "true", onPointerCancel: (a2) => {
+    if (a2.pointerType === 'touch' && P2 === 'hover-drift') return;
     aK2(), aL2(a2.pointerId, a2.currentTarget);
-  }, onPointerDown: (a2) => {
+  // Touch events continue after native scrolling cancels pointer events.
+  }, onTouchStart: aJ2, onTouchMove: aJ2, onTouchEnd: aK2, onTouchCancel: aK2,
+  onPointerDown: (a2) => {
     if (!aF2 && 0 === a2.button && -1 === aw2.current.pointerId) {
       if ("depth-lens" === P2) {
         aJ2(a2), a2.currentTarget.setPointerCapture(a2.pointerId);
@@ -663,12 +668,14 @@ function ac({ pathLayout: a, backgroundColor: h2 = "#000000", ariaLabel: i2, sce
       "rotate" === P2 && (aw2.current = { pointerId: a2.pointerId, x: a2.clientX, y: a2.clientY }, au2.current = false, a2.currentTarget.setPointerCapture(a2.pointerId), aE2(true));
     }
   }, onPointerMove: (a2) => {
+    if (P2 === 'hover-drift' && a2.pointerType === 'touch') return;
     if ("hover-drift" === P2 && (0 !== a2.buttons || "mouse" !== a2.pointerType)) return void aK2();
     if (!aF2 && ("depth-lens" === P2 || "hover-drift" === P2 && "mouse" === a2.pointerType)) return void aJ2(a2);
     if (aF2 || aw2.current.pointerId !== a2.pointerId) return;
     let b2 = a2.clientX - aw2.current.x, c2 = a2.clientY - aw2.current.y;
     aw2.current.x = a2.clientX, aw2.current.y = a2.clientY, at2.current.y += 5e-3 * b2, _2 || (at2.current.x += 5e-3 * c2), av2.current?.();
-  }, onPointerLeave: () => {
+  }, onPointerLeave: (event) => {
+    if (event.pointerType === 'touch' && P2 === 'hover-drift') return;
     ("depth-lens" === P2 || "hover-drift" === P2) && aK2();
   }, onPointerUp: (a2) => {
     if ("depth-lens" === P2) {

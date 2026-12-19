@@ -179,7 +179,7 @@ const photoHref = localizePath('/photo/', lang);
   }
   #portal-canvas :global(.astra-hero) { opacity: 0; transition: opacity .72s ease-out; }
   #portal-canvas :global(.astra-hero[data-ready=true]) { opacity: 1; }
-  #portal-canvas :global(.astra-canvas) { touch-action: pan-y; }
+  #portal-canvas :global(.astra-canvas) { pointer-events: none; }
   #portal-canvas :global(.astra-handles) {
     position: absolute;
     inset: 0;
@@ -572,7 +572,6 @@ const photoHref = localizePath('/photo/', lang);
       transform-origin: top left;
       transform: rotate(90deg);
     }
-    #portal-canvas :global(.astra-canvas) { touch-action: pan-x; }
     .portal-core {
       /* The sun is now the lower handle. */
       min-height: calc(50svh + min(13.255svh, 23.56vw) + 40px - 52px);
