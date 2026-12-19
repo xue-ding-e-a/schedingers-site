@@ -51,10 +51,12 @@ const photoHref = localizePath('/photo/', lang);
     </header>
 
     <div class="portal-core">
-      <p class="portal-tagline">{t('site.tagline')}</p>
-      <h1 class="portal-title">
-        <span class="typewriter-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
-      </h1>
+      <div class="portal-heading">
+        <p class="portal-tagline">{t('site.tagline')}</p>
+        <h1 class="portal-title" data-latin={lang === 'en' ? 'true' : 'false'}>
+          <span class="typewriter-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
+        </h1>
+      </div>
     </div>
 
     <nav class="doors" aria-label={lang === 'zh' ? '站点入口' : 'Choose a track'}>
@@ -146,6 +148,7 @@ const photoHref = localizePath('/photo/', lang);
         }
         isDeleting = false;
         wordIndex = (wordIndex + 1) % texts.length;
+        el.parentElement!.dataset.latin = String(wordIndex === 1);
         timer = setTimeout(step, 260);
       };
       timer = setTimeout(step, 1800);
@@ -201,8 +204,10 @@ const photoHref = localizePath('/photo/', lang);
   :global(html:has(#portal-canvas)),
   .portal-sky { background: #000308; }
 
+  .portal-sky, .portal { --sky-height: 100dvh; }
   .portal-sky {
     position: fixed;
+    height: var(--sky-height);
     inset: 0;
     z-index: 0;
     overflow: hidden;
@@ -231,7 +236,7 @@ const photoHref = localizePath('/photo/', lang);
   .portal a { pointer-events: auto; }
 
   .portal-top,
-  .portal-core,
+  .portal-heading,
   .doors,
   .portal-foot {
     position: relative;
@@ -317,16 +322,16 @@ const photoHref = localizePath('/photo/', lang);
   .portal-core {
     /* Clear the blue handle by its radius plus the hover lift. */
     min-height: calc(50svh + min(19.3717svh, 10.9vw) + max(22px, 2.25vw) + 7px - 52px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    max-width: 900px;
     padding-block: 4svh 6svh;
-    text-shadow: 0 1px 6px #03101a;
   }
 
-  .portal-core {
+  /* Keep the doors in flow while centering the text on the particle field. */
+  .portal-heading {
+    position: absolute;
+    inset: calc(var(--sky-height) / 2) 0 auto;
+    translate: 0 -50%;
+    text-align: center;
+    text-shadow: 0 1px 6px #03101a;
     animation: rise 1.1s var(--ease) both;
   }
 
@@ -350,6 +355,7 @@ const photoHref = localizePath('/photo/', lang);
 
   .portal-tagline {
     display: flex;
+    justify-content: center;
     align-items: center;
     gap: 0.7em;
     color: var(--accent);
@@ -357,6 +363,7 @@ const photoHref = localizePath('/photo/', lang);
     letter-spacing: 0;
   }
 
+  .portal-tagline::before,
   .portal-tagline::after {
     content: '';
     width: 3.5em;
@@ -364,6 +371,7 @@ const photoHref = localizePath('/photo/', lang);
     background: linear-gradient(to right, currentColor, transparent);
     opacity: 0.7;
   }
+  .portal-tagline::before { transform: scaleX(-1); }
 
   .portal-title {
     color: #f3f1eb;
@@ -395,8 +403,9 @@ const photoHref = localizePath('/photo/', lang);
   }
 
   .doors {
+    --door-text-scale: 1;
     display: grid;
-    margin-top: 22px;
+    margin-top: clamp(46px, 30svh - 188px, 70px);
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     /* Avoid animating ancestor opacity so the glass can sample the sky on the first paint. */
@@ -440,7 +449,7 @@ const photoHref = localizePath('/photo/', lang);
   .door-en {
     flex-basis: 100%;
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: calc(10.5px * var(--door-text-scale));
     letter-spacing: 0.24em;
     color: var(--text-faint);
     transition: color 0.4s var(--ease);
@@ -448,7 +457,7 @@ const photoHref = localizePath('/photo/', lang);
 
   .door-title {
     font-family: var(--font-heading);
-    font-size: 2rem;
+    font-size: calc(2rem * var(--door-text-scale));
     letter-spacing: 0;
     font-weight: 900;
     line-height: 1.2;
@@ -459,7 +468,7 @@ const photoHref = localizePath('/photo/', lang);
     padding-left: 18px;
     border-left: 1px solid rgb(255 255 255 / 24%);
     font-family: var(--font-body);
-    font-size: 0.9375rem;
+    font-size: calc(0.9375rem * var(--door-text-scale));
     font-weight: 500;
     line-height: 1.4;
     letter-spacing: 0;
@@ -467,14 +476,14 @@ const photoHref = localizePath('/photo/', lang);
   }
 
   @container (max-width: 460px) {
-    .door-title { font-size: 1.625rem; }
+    .door-title { font-size: calc(1.625rem * var(--door-text-scale)); }
     .door-role { margin-left: 12px; padding-left: 12px; }
     .door-role:lang(en) { flex-basis: 100%; margin: 0; padding: 0; border: 0; }
   }
 
   @container (max-width: 230px) {
     .door-role { flex-basis: 100%; margin: 0; padding: 0; border: 0; }
-    .door-title { font-size: 1.375rem; }
+    .door-title { font-size: calc(1.375rem * var(--door-text-scale)); }
   }
 
   .door:hover .door-en {
@@ -487,7 +496,7 @@ const photoHref = localizePath('/photo/', lang);
     align-items: center;
     gap: 4px 20px;
     margin-top: auto;
-    padding-top: clamp(16px, 3svh, 40px);
+    padding-top: clamp(12px, 6svh - 32px, 40px);
     color: var(--text-dim);
     font: 400 13px/1.5 var(--font-body);
     text-shadow: 0 1px 4px #03101a;
@@ -525,22 +534,23 @@ const photoHref = localizePath('/photo/', lang);
   @media (max-width: 1320px) { .portal-title { font-size: 4rem; } }
   @media (max-width: 1080px) { .portal-title { font-size: 3.25rem; } }
   @media (max-width: 880px) { .portal-title { font-size: 2.75rem; } }
+  @media (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
+    .doors { --door-text-scale: 0.54; }
+  }
   @media (max-width: 760px) {
     .portal-tagline { font-size: 0.9375rem; }
     .portal-title { margin-top: 12px; }
     :global(body:has(#portal-canvas)::before) { display: none; }
-    .portal-sky { height: 100dvh; }
     .doors {
       margin-top: 12px;
       grid-template-columns: 1fr;
     }
     .portal-core {
-      justify-content: flex-start;
       padding-block: 4svh 2svh;
     }
     .door { padding: 15px 20px; }
     .door-body { row-gap: 4px; }
-    .door-role { font-size: 0.875rem; }
+    .door-role { font-size: calc(0.875rem * var(--door-text-scale)); }
     .portal-foot { grid-template-columns: 1fr; gap: 3px; padding-top: 16px; }
     .portal-links { justify-content: flex-start; gap: 0 14px; }
     .portal-foot small { order: 1; border-top: 1px solid var(--line); padding-top: 7px; }
@@ -557,10 +567,8 @@ const photoHref = localizePath('/photo/', lang);
       max-height: calc(50dvh + min(13.255dvh, 23.56vw) + 28px - 52px);
     }
     /* Keep the lower star above the buttons as the space for the sky shrinks. */
-    .portal-sky {
-      container-type: size;
-      height: min(100dvh, calc(160dvh - 526px));
-    }
+    .portal-sky { container-type: size; }
+    .portal-sky, .portal { --sky-height: min(100dvh, calc(160dvh - 526px)); }
     #portal-preview,
     #portal-canvas {
       width: 100cqh;
@@ -575,27 +583,37 @@ const photoHref = localizePath('/photo/', lang);
   @media (max-width: 760px) and (orientation: portrait) and (max-height: 760px) {
     .portal { padding-block: 16px max(10px, env(safe-area-inset-bottom)); }
     .portal-core { padding-block: 2dvh; }
-    .portal-sky { height: min(100dvh, calc(155dvh - 412px)); }
+    .portal-sky, .portal { --sky-height: min(100dvh, calc(155dvh - 412px)); }
     .doors { gap: 8px; }
-    .door-title { font-size: 1.375rem; }
+    .door-title { font-size: calc(1.375rem * var(--door-text-scale)); }
     .portal-foot { padding-top: 10px; gap: 0; font-size: 12px; }
     .portal-foot small { padding-top: 4px; }
     .portal-links { column-gap: 10px; }
   }
   @media (orientation: landscape) and (max-height: 540px) {
-    .portal-sky { height: calc(100dvh - 140px); }
-    #portal-canvas { left: 16%; }
+    .portal-sky, .portal { --sky-height: calc(100dvh - 140px); }
     .portal { min-height: 100dvh; padding-block: 10px; }
     .portal-core { min-height: auto; flex: 1 0 auto; padding-block: 8px; }
     .portal-title { font-size: 1.875rem; margin-top: 4px; }
     .portal-tagline { font-size: 0.875rem; }
     .doors { grid-template-columns: 1fr 1fr; margin-top: 6px; gap: 10px; }
     .door { padding: 8px 12px; }
-    .door-title { font-size: 1.25rem; }
-    .door-role { font-size: 0.8125rem; }
+    .door-title { font-size: calc(1.25rem * var(--door-text-scale)); }
+    .door-role { font-size: calc(0.8125rem * var(--door-text-scale)); }
     .portal-foot { gap: 0; padding-top: 6px; font-size: 12px; }
     .portal-foot small { padding-top: 2px; }
   }
   @media (max-width: 470px) { .portal-title { font-size: 2.125rem; } }
   @media (max-width: 375px) { .portal-title { font-size: 1.875rem; } }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .portal-title[data-latin="true"] { font-size: 1.75rem; }
+  }
+  @media (max-width: 470px) and (orientation: portrait) {
+    .portal-title { font-size: 1.875rem; }
+    .portal-title[data-latin="true"] { font-size: 1.25rem; }
+  }
+  @media (max-width: 359px) and (orientation: portrait) {
+    .portal-title { font-size: 1.625rem; }
+    .portal-title[data-latin="true"] { font-size: 1.0625rem; }
+  }
 </style>
