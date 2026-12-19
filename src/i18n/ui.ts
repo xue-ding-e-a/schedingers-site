@@ -19,7 +19,6 @@ export const ui = {
     'nav.build': '制作手记',
     'nav.about': '关于',
     'nav.dev': '产品',
-    'nav.index': '索引',
     'nav.menu': '菜单',
 
     'portal.overline': 'Schedinger’s Site — 2026',
@@ -37,17 +36,6 @@ export const ui = {
     'portal.enter': '进入',
     'portal.footer': '中国 · 杭州 · 济南 · 西安　|　TRAE 校园大使',
 
-    'index.kicker': 'INDEX / 2018—2026',
-    'index.title': '全部记录',
-    'index.lead': '摄影与产品按时间并置。这里不分频道，只按年份排列条目。',
-    'index.filter': '筛选',
-    'index.all': '全部',
-    'index.photo': '摄影',
-    'index.dev': '产品',
-    'index.count': '条记录',
-    'index.photoMeta': '幅作品',
-    'index.devMeta': '个项目',
-    'index.empty': '没有符合条件的记录。',
 
     'photo.kicker': 'Photography / 2018—2026',
     'photo.identity': '薛定谔 · 星联CSVA摄影师 · 佳能高校影像官',
@@ -166,8 +154,6 @@ export const ui = {
     'footer.rights': '保留所有权利',
     'footer.built': '本站由 Astro 构建，与 AI 协作完成',
     'footer.back': '回到门户',
-    'footer.index': '索引',
-    'footer.credit': '版权与授权',
 
     'common.works': '作品',
     'common.projects': '项目',
@@ -188,7 +174,6 @@ export const ui = {
     'nav.build': 'Log',
     'nav.about': 'About',
     'nav.dev': 'Product',
-    'nav.index': 'Index',
     'nav.menu': 'Menu',
 
     'portal.overline': 'Schedinger’s Site — 2026',
@@ -206,17 +191,6 @@ export const ui = {
     'portal.enter': 'Enter',
     'portal.footer': "Hangzhou / Jinan / Xi'an, China　|　TRAE Campus Ambassador",
 
-    'index.kicker': 'INDEX / 2018—2026',
-    'index.title': 'Everything, indexed',
-    'index.lead': 'Photography and product work, side by side and organized by year.',
-    'index.filter': 'Filter',
-    'index.all': 'All',
-    'index.photo': 'Photography',
-    'index.dev': 'Product',
-    'index.count': 'entries',
-    'index.photoMeta': 'works',
-    'index.devMeta': 'projects',
-    'index.empty': 'No entries match this filter.',
 
     'photo.kicker': 'Photography / 2018—2026',
     'photo.identity': 'Schedinger · CSVA Astrophotographer · Canon Campus Imaging Officer',
@@ -335,8 +309,6 @@ export const ui = {
     'footer.rights': 'All rights reserved',
     'footer.built': 'Built with Astro, in collaboration with AI',
     'footer.back': 'Back to portal',
-    'footer.index': 'Index',
-    'footer.credit': 'Credits & licensing',
 
     'common.works': 'Works',
     'common.projects': 'Projects',

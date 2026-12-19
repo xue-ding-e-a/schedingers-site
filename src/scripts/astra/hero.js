@@ -1,5 +1,6 @@
 // Adapted from the supplied OpenAI Astra Sol hero (3d_aq-893nkco), with local ESM dependencies.
 import * as b from "react/jsx-runtime";
+import { ambientStars } from './sky.js';
 import * as c from "react";
 import { Canvas, useFrame, useThree, useLoader } from "@react-three/fiber";
 import { EffectComposer, Bloom, ToneMapping } from "@react-three/postprocessing";
@@ -2112,11 +2113,13 @@ function aQ({ hover: a, x: d, y: e, radius: f, color: g2, intro: i2, start: j2, 
 }
 function aR({ guides: a, orbitAge: d, handles: e, hover: f, intro: g2, onReady: i2, onStarsRevealed: k2, warmColor: l2, coolColor: m, sunSurfaceRef: n }) {
   let o = (0, c.useRef)(null), p = (0, c.useRef)(null), q = (0, c.useRef)({ age: 1, meeting: new s.wq() }), r = (0, c.useRef)(null), t2 = (0, c.useRef)(0), u2 = (0, c.useRef)(false), v2 = (0, j.f)((a2) => Math.min(a2.size.width, 1358 * a2.size.height / 764)), w2 = (0, j.f)((a2) => a2.size.width / Math.max(1, a2.size.height)), x2 = (0, j.f)((a2) => a2.viewport.dpr), y2 = (0, c.useRef)(null), z2 = (0, c.useRef)({ sunWhiteHeat: 0.12, halo: 1, surface: 1 }), A2 = (0, c.useMemo)(() => {
-    let a2 = 6281, b2 = () => (a2 = Math.imul(a2, 1664525) + 1013904223 >>> 0) / 4294967296, c2 = [], d2 = [], e2 = [], f2 = [], g3 = new s.Es(m), h2 = Math.max(1358, 764 * w2), i3 = Math.max(764, 1358 / w2), j2 = Math.min(1200, Math.ceil(180 * h2 * i3 / 1037512));
-    for (let a3 = 0; a3 < j2; a3++) {
-      let a4 = 679 + (b2() - 0.5) * h2, j3 = 382 + (b2() - 0.5) * i3;
-      c2.push(...ay(a4, j3, -2)), d2.push(g3.r, g3.g, g3.b), e2.push(1.6 + 3.4 * b2()), f2.push(0.35 + 0.65 * b2());
-    }
+    const c2 = [], d2 = [], e2 = [], f2 = [], g3 = new s.Es(m);
+    const b2 = ambientStars(w2, (x, y, size, brightness) => {
+      c2.push(...ay(679 + x, 382 + y, -2));
+      d2.push(g3.r, g3.g, g3.b);
+      e2.push(size);
+      f2.push(brightness);
+    });
     c2.push(...ay(472, 530, 0.5)), d2.push(g3.r, g3.g, g3.b), e2.push(28), f2.push(3.8);
     let k3 = e2.length, n2 = new s.Es(l2);
     for (let a3 = 0; a3 < 1920; a3++) {
