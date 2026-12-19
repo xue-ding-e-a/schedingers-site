@@ -131,8 +131,8 @@ export const projects: Project[] = [
     slug: 'schrodingers-site',
     name: { zh: '薛定谔的站点', en: "Schrödinger's Site" },
     tagline: {
-      zh: '你现在看到的这个站点：一个摄影与工程双主线的个人网站。',
-      en: 'The site you are reading: a dual-track personal website for photography and engineering.',
+      zh: '你现在看到的这个站点：一个摄影与产品双主线的个人网站。',
+      en: 'The site you are reading: a personal website for photography and product work.',
     },
     year: '2026',
     role: { zh: '设计 + 前端 + 内容', en: 'Design, front-end, content' },
@@ -143,7 +143,7 @@ export const projects: Project[] = [
     color: '#101827',
     status: 'ready',
     overview: {
-      zh: '把一个模糊的想法——「做个能写进简历的作品集」——拆成信息架构、视觉系统、内容模型和可上线的代码。摄影与工程两条主线共用一个站点，门户页负责分流，两套导航各自独立。',
+      zh: '把一个模糊的想法——「做个能写进简历的作品集」——拆成信息架构、视觉系统、内容模型和可上线的代码。摄影与产品两条主线共用一个站点，门户页负责分流，两套导航各自独立。',
       en: 'Turning a vague idea — "make a portfolio worth putting on a résumé" — into an information architecture, a visual system, a content model and shippable code. Two tracks share one site: a portal splits the traffic, and each track keeps its own navigation.',
     },
     highlights: [

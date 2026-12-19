@@ -5,7 +5,6 @@ import { useTranslations, localizePath, withBase } from '../i18n/utils';
 import type { Lang } from '../i18n/ui';
 import headingFont from '../assets/fonts/up-job-heading-subset.woff2';
 import numericFont from '../assets/fonts/up-job-numeric-subset.woff2';
-import portalSkyScript from '../scripts/portal-sky.js?raw';
 
 const { lang = 'zh' } = Astro.props as { lang?: Lang };
 const t = useTranslations(lang);
@@ -19,14 +18,12 @@ const photoHref = localizePath('/photo/', lang);
   <Fragment slot="head">
     <link rel="preload" as="font" type="font/woff2" href={headingFont} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={numericFont} crossorigin />
-    <script is:inline set:html={portalSkyScript}></script>
   </Fragment>
   <div class="portal-sky" aria-hidden="true">
     <div class="portal-stars"></div>
-    <canvas id="portal-canvas"></canvas>
+    <div id="portal-canvas"></div>
   </div>
   <div class="portal">
-    <div class="veil" aria-hidden="true"></div>
 
     <header class="portal-top">
       <span class="portal-brand">
@@ -59,7 +56,7 @@ const photoHref = localizePath('/photo/', lang);
     <div class="portal-core">
       <p class="kicker">{t('site.tagline')}</p>
       <h1 class="portal-title">
-        <span class="typewriter-text grad-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
+        <span class="typewriter-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
       </h1>
       <p class="portal-id mono">
         <span class="portal-name">{t('portal.name')}</span>
@@ -91,7 +88,12 @@ const photoHref = localizePath('/photo/', lang);
       </a>
     </nav>
 
-    <script is:inline>startPortalSky();</script>
+    <script>
+      const host = document.getElementById('portal-canvas');
+      if (host && window.WebGL2RenderingContext && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        import('../scripts/astra/mount.js').then(({ mount }) => mount(host));
+      }
+    </script>
 
     <footer class="portal-foot">
       <span class="mono">{t('portal.footer')}</span>
@@ -169,12 +171,49 @@ const photoHref = localizePath('/photo/', lang);
 </BaseLayout>
 
 <style>
+  #portal-canvas :global(.astra-hero), #portal-canvas :global(.astra-field) {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    container-type: size;
+  }
+  #portal-canvas :global(.astra-hero) { opacity: 0; transition: opacity .72s ease-out; }
+  #portal-canvas :global(.astra-hero[data-ready=true]) { opacity: 1; }
+  #portal-canvas :global(.astra-canvas) { touch-action: pan-y; }
+  #portal-canvas :global(.astra-handles) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(100%, 177.749cqh);
+    height: min(100%, 56.2592cqw);
+    pointer-events: none;
+  }
+  #portal-canvas :global(.astra-handles span) {
+    position: absolute;
+    width: max(44px, 4.5%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    z-index: 2;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+  }
+  #portal-canvas :global(.astra-handles[data-ready=true] span) { pointer-events: auto; }
+  #portal-canvas :global(.astra-handles span:active) { cursor: grabbing; }
+  #portal-canvas :global(.astra-sun) {
+    left: 63.2548%; top: 32.8534%;
+    transform: translate(-50%, -50%) translate(var(--gold-x, 0px), var(--gold-y, 0px));
+  }
+  #portal-canvas :global(.astra-star) {
+    left: 34.757%; top: 69.3717%;
+    transform: translate(-50%, -50%) translate(var(--blue-x, 0px), var(--blue-y, 0px));
+  }
   .portal-sky {
+    background: #03101a;
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     overflow: hidden;
-    pointer-events: none;
   }
 
   .portal-stars,
@@ -197,31 +236,12 @@ const photoHref = localizePath('/photo/', lang);
     background-size: 163px 127px, 211px 173px, 131px 181px, 97px 119px, 347px 271px, 123px 149px;
   }
 
-  .portal-stars {
-    inset: -20px;
-    width: auto;
-    height: auto;
-    animation: stars-drift 8s linear infinite alternate;
-  }
-
-  #portal-canvas,
-  .portal-sky.is-rendered .portal-stars {
+  .portal-sky:has(:global(.astra-hero[data-ready=true])) .portal-stars {
     visibility: hidden;
   }
 
-  .portal-sky.is-rendered #portal-canvas {
-    visibility: visible;
-  }
-
-  .portal-sky.is-rendered .portal-stars {
-    animation: none;
-  }
-
-  @keyframes stars-drift {
-    to { transform: translate(16px, -12px); }
-  }
-
   .portal {
+    pointer-events: none;
     position: relative;
     min-height: 100svh;
     display: flex;
@@ -230,17 +250,7 @@ const photoHref = localizePath('/photo/', lang);
     overflow: hidden;
     --accent: #e5c9a4;
   }
-
-  .veil {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-      radial-gradient(60% 48% at 24% 42%, rgba(236, 72, 153, 0.12), transparent 70%),
-      radial-gradient(62% 50% at 78% 48%, rgba(6, 182, 212, 0.1), transparent 72%),
-      radial-gradient(90% 80% at 50% 110%, rgba(2, 6, 23, 0.92), transparent 60%);
-    pointer-events: none;
-  }
+  .portal a { pointer-events: auto; }
 
   .portal-top,
   .portal-core,
@@ -334,12 +344,15 @@ const photoHref = localizePath('/photo/', lang);
 
   .portal-core {
     flex: 1;
+    /* Blue handle sits 19.3717% below the fitted scene center. */
+    min-height: calc(50svh + min(19.3717svh, 10.9vw) + max(40px, 3vw) - 52px);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
     max-width: 900px;
-    padding-block: 8vh 4vh;
+    padding-block: 4svh 6svh;
+    text-shadow: 0 1px 6px #03101a;
   }
 
   .portal-core {
@@ -365,11 +378,12 @@ const photoHref = localizePath('/photo/', lang);
   }
 
   .portal-title {
+    color: #f3f1eb;
     font-family: 'Portal Title', var(--font-heading);
     margin-top: 22px;
-    font-size: clamp(3rem, 9.5vw, 7.6rem);
+    font-size: 6rem;
     line-height: 0.98;
-    letter-spacing: -0.045em;
+    letter-spacing: 0;
     font-weight: 900;
     white-space: nowrap;
   }
@@ -378,7 +392,7 @@ const photoHref = localizePath('/photo/', lang);
     display: inline-block;
     width: clamp(3px, 0.55vw, 6px);
     height: 0.82em;
-    background: var(--accent, var(--warm));
+    background: currentColor;
     border-radius: 2px;
     margin-left: 0.06em;
     vertical-align: baseline;
@@ -434,11 +448,11 @@ const photoHref = localizePath('/photo/', lang);
     grid-template-columns: auto 1fr auto;
     align-items: start;
     gap: 20px;
-    padding: 34px 28px 40px;
+    padding: 20px 28px 22px;
     border-radius: 16px;
     background: rgba(30, 41, 59, 0.32);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
     overflow: hidden;
     transition: background 0.35s var(--ease), transform 0.35s var(--ease),
       box-shadow 0.35s var(--ease);
@@ -532,12 +546,24 @@ const photoHref = localizePath('/photo/', lang);
     color: var(--text);
   }
 
+  @media (max-width: 1550px) { .portal-title { font-size: 5rem; } }
+  @media (max-width: 1320px) { .portal-title { font-size: 4rem; } }
+  @media (max-width: 1080px) { .portal-title { font-size: 3.25rem; } }
+  @media (max-width: 880px) { .portal-title { font-size: 2.75rem; } }
   @media (max-width: 760px) {
+    .portal-sky {
+      position: absolute;
+      height: 100svh;
+    }
     .doors {
       grid-template-columns: 1fr;
     }
     .portal-core {
-      padding-block: 10vh 4vh;
+      justify-content: flex-start;
+      padding-block: 4svh 2svh;
     }
+    .door { padding: 18px; gap: 12px; }
   }
+  @media (max-width: 470px) { .portal-title { font-size: 2.125rem; } }
+  @media (max-width: 375px) { .portal-title { font-size: 1.875rem; } }
 </style>

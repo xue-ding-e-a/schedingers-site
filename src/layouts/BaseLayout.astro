@@ -40,7 +40,7 @@ const switchHref = withBase(otherLang === 'en' ? (basePath === '/' ? '/en/' : `/
 
 const getCrossTrack = (world: 'photo' | 'dev' | 'neutral') =>
   world === 'photo'
-    ? { href: '/dev', label: lang === 'zh' ? '工程' : 'Engineering', icon: '</>' }
+    ? { href: '/dev', label: t('nav.dev'), icon: '</>' }
     : world === 'dev'
       ? { href: '/photo', label: lang === 'zh' ? '摄影' : 'Photography', icon: '✦' }
       : null;

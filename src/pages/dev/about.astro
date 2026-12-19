@@ -9,8 +9,8 @@ const { lang = 'zh' } = Astro.props as { lang?: Lang };
 const t = useTranslations(lang);
 
 const role: Localized = {
-  zh: 'AI产品运营 · 应用物理学',
-  en: 'AI Product Operations · Applied Physics',
+  zh: 'AI产品经理 · 应用物理学',
+  en: 'AI Product Manager · Applied Physics',
 };
 
 const lead: Localized = {
@@ -28,12 +28,12 @@ const spec: { k: Localized; v: Localized | string; href?: string }[] = [
 
 const bio: Localized[] = [
   {
-    zh: '我是西安石油大学应用物理学专业 2027 届本科生。工程这条线从 2026 年担任字节跳动 TRAE 校园大使开始：我把活动拉新、流程设计到社群运营都先沉淀成 SOP 再执行，先把「让事情更省力」变成可复用的做法。',
-    en: "I'm a Class of 2027 undergraduate in Applied Physics at Xi'an Shiyou University. My engineering track started in 2026 as a ByteDance TRAE campus ambassador: I turned acquisition, event design and community operations into SOPs before executing — first turning 'making things easier' into a reusable practice.",
+    zh: '我是西安石油大学应用物理学专业 2027 届本科生。我从 2026 年担任字节跳动 TRAE 校园大使时开始接触产品工作：我把活动拉新、流程设计到社群运营都先沉淀成 SOP 再执行，先把「让事情更省力」变成可复用的做法。',
+    en: "I'm a Class of 2027 undergraduate in Applied Physics at Xi'an Shiyou University. I got into product work in 2026 as a ByteDance TRAE campus ambassador: I turned acquisition, event design and community operations into SOPs before executing — first turning 'making things easier' into a reusable practice.",
   },
   {
-    zh: '大四在新东方做 AI产品运营实习时，我把学员分配、跨部门交接和资料查询这些重复流程，拆成字段、自动化规则和一个可直接检索的站点，体会到代码不只是跑通，更能替团队省下时间。目前在山东向上信息科技继续做 AI产品运营，负责需求调研、Demo 设计与竞品分析。日常深度使用 Codex、TRAE、WorkBuddy 等 Agent，持有阿里巴巴大模型工程师 ACA 证书，了解 RAG、MCP、SFT。',
-    en: 'In my senior year, during an AI product-operations internship at New Oriental, I broke repetitive flows — student assignment, cross-department handoff and material lookup — into fields, automation rules and a searchable site, and learned that code is not just about running, but about saving a team time. I am now doing AI product operations at Shandong Xiangshang Information Technology, owning requirement research, demo design and competitive analysis. I use agents like Codex, TRAE and WorkBuddy daily, hold the Alibaba Cloud ACA Large Model Engineer certificate, and am familiar with RAG, MCP and SFT.',
+    zh: '大四在新东方做 AI产品运营实习时，我把学员分配、跨部门交接和资料查询这些重复流程，拆成字段、自动化规则和一个可直接检索的站点，体会到代码不只是跑通，更能替团队省下时间。目前在山东向上信息科技担任 AI产品经理，负责需求调研、Demo 设计与竞品分析。日常深度使用 Codex、TRAE、WorkBuddy 等 Agent，持有阿里巴巴大模型工程师 ACA 证书，了解 RAG、MCP、SFT。',
+    en: 'In my senior year, during an AI product-operations internship at New Oriental, I broke repetitive flows — student assignment, cross-department handoff and material lookup — into fields, automation rules and a searchable site, and learned that code is not just about running, but about saving a team time. I now work as an AI Product Manager at Shandong Xiangshang Information Technology, responsible for requirements research, demo design and competitive analysis. I use agents like Codex, TRAE and WorkBuddy daily, hold the Alibaba Cloud ACA Large Model Engineer certificate, and am familiar with RAG, MCP and SFT.',
   },
 ];
 
@@ -46,7 +46,7 @@ const experience: {
   {
     period: '2026.10 — 至今',
     org: { zh: '山东向上信息科技有限公司', en: 'Shandong Xiangshang Information Technology' },
-    role: { zh: 'AI产品运营实习生', en: 'AI Product Operations Intern' },
+    role: { zh: 'AI产品经理实习生', en: 'AI Product Manager Intern' },
     bullets: [
       {
         zh: '需求调研：在 UP 简历的 KOC/KOL 合作推广场景中，发现合作方仅凭产品 Brief 难以理解核心功能与使用路径，梳理快速体验需求，推动设计产品上手引导模块。',
@@ -129,8 +129,8 @@ const creds: Localized[] = [
 ];
 
 const now: Localized = {
-  zh: '2027 届应用物理学。目前在找 AI产品运营相关的机会，同时把手上的项目逐个做成能上线、能读代码的东西。',
-  en: 'Class of 2027, applied physics. Currently looking for AI product-operations opportunities, while shipping the projects on my desk — one live, readable repo at a time.',
+  zh: '2027 届应用物理学。目前在找 AI产品经理相关的机会，同时把手上的项目逐个做成能上线、能读代码的东西。',
+  en: 'Class of 2027, applied physics. Currently looking for AI Product Manager roles, while shipping the projects on my desk — one live, readable repo at a time.',
 };
 
 const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);

@@ -1,0 +1,93 @@
+{
+  "uOrbitAge": 1,
+  "uGuide": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "uTrailDispersion": 0.5600000023841858,
+  "uEndWidth": 1,
+  "uMinPointSize": 3,
+  "uIntensity": 1.350000023841858,
+  "uAccretionRatio": 0.41999998688697815,
+  "uAmbientPulse": 1,
+  "uCoreIntensity": 1.4500000476837158,
+  "uDensityFalloff": 0.07999999821186066,
+  "uFlowSpeed": 0.550000011920929,
+  "uExhaleStrength": 0.41999998688697815,
+  "uFormationEnabled": 0,
+  "uFormationProgress": 1,
+  "uGrowthEnabled": 0,
+  "uGrowthDirection": -1,
+  "uGrowthProgress": 1,
+  "uInwardStrength": 1.2000000476837158,
+  "uLensActive": 0,
+  "uLensDepth": 0.5,
+  "uLensIllumination": 0.550000011920929,
+  "uLensMagnification": 0.18000000715255737,
+  "uLensPointer": [
+    0,
+    0
+  ],
+  "uLensRadius": 0.32776695489883423,
+  "uPathShapeCenter": [
+    0,
+    0
+  ],
+  "uPathShapeBrightRetention": 0.5,
+  "uPathShapeDepth": 0.30799999833106995,
+  "uPathShapeDepthPhase": 0,
+  "uPathShapeMotion": 0,
+  "uPathShapeProgress": 0,
+  "uPathShapeRotation": [
+    0,
+    0
+  ],
+  "uPathShapeScatter": 1,
+  "uPathShapeSampleCount": 1024,
+  "uPathShapeSize": [
+    0,
+    0
+  ],
+  "uPathShapeTrackedScatter": [
+    -0.012399508617818356,
+    -0.027285387739539146
+  ],
+  "uPathShapeTrackedSeed": 0.13425184786319733,
+  "uPathShapeTrackingEnabled": 1,
+  "uZoomRevealExpansion": 0,
+  "uZoomReveal": 0,
+  "uScatterSize": [
+    21.699785232543945,
+    12.208000183105469
+  ],
+  "uScrollDrift": 0,
+  "uScrollScatter": 0,
+  "uRotationScatter": 0,
+  "uMaxExpansion": 1.25,
+  "uScrollSizeScale": 1,
+  "uTextClearance": 4.420021057128906,
+  "uPathMotion": 1,
+  "uPathOffset": -9.528636932373047,
+  "uFreeFlow": 1,
+  "uPathSampleCount": 512,
+  "uPathSpeed": -0.02500000037252903,
+  "uPixelRatio": 1.8689055442810059,
+  "uSizeFalloff": 0.11999999731779099,
+  "uInitialCount": 748,
+  "uFollowupReveal": 1,
+  "uFadeProgress": 1,
+  "uEndFade": 0,
+  "uSmallStarSize": 1,
+  "uLargeStarSize": 1,
+  "uCrossFlares": 1,
+  "uPropagationSoftness": 0.1599999964237213,
+  "uSettleRatio": 0.11999999731779099,
+  "uTime": 693.0418090820312,
+  "uLoopDuration": 0,
+  "uLoopCoreSpeed": 0,
+  "uTwinkleSpeed": 0.44999998807907104,
+  "uPathShapeTexture": 0,
+  "uPathTexture": 1
+}
