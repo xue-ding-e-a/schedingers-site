@@ -54,37 +54,27 @@ const photoHref = localizePath('/photo/', lang);
     </header>
 
     <div class="portal-core">
-      <p class="kicker">{t('site.tagline')}</p>
+      <p class="portal-tagline">{t('site.tagline')}</p>
       <h1 class="portal-title">
         <span class="typewriter-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
       </h1>
-      <p class="portal-id mono">
-        <span class="portal-name">{t('portal.name')}</span>
-        <span class="portal-div" aria-hidden="true">·</span>
-        <span>{t('portal.identity')}</span>
-      </p>
-      <p class="portal-lead">{t('portal.desc')}</p>
     </div>
 
     <nav class="doors" aria-label="Choose a track">
       <a class="door door-photo" href={photoHref}>
-        <span class="door-index mono numeric">01</span>
         <span class="door-body">
-          <span class="door-en">{t('portal.photoEn')}</span>
+          {lang === 'zh' && <span class="door-en">{t('portal.photoEn')}</span>}
           <span class="door-title">{t('portal.photo')}</span>
-          <span class="door-desc">{t('portal.photoDesc')}</span>
+          <span class="door-role">{t('portal.photoRole')}</span>
         </span>
-        <span class="door-arrow" aria-hidden="true">→</span>
       </a>
 
       <a class="door door-dev" href={localizePath('/dev', lang)}>
-        <span class="door-index mono numeric">02</span>
         <span class="door-body">
-          <span class="door-en">{t('portal.devEn')}</span>
+          {lang === 'zh' && <span class="door-en">{t('portal.devEn')}</span>}
           <span class="door-title">{t('portal.dev')}</span>
-          <span class="door-desc">{t('portal.devDesc')}</span>
+          <span class="door-role">{t('portal.devRole')}</span>
         </span>
-        <span class="door-arrow" aria-hidden="true">→</span>
       </a>
     </nav>
 
@@ -101,7 +91,7 @@ const photoHref = localizePath('/photo/', lang);
         <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         <a href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
       </span>
-      <span class="mono">© {new Date().getFullYear()} {SITE.author[lang]}</span>
+      <span class="mono">© {new Date().getFullYear()} Schedinger</span>
     </footer>
   </div>
 
@@ -377,10 +367,27 @@ const photoHref = localizePath('/photo/', lang);
     font-display: block;
   }
 
+  .portal-tagline {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    color: var(--accent);
+    font: 500 1.125rem/1.4 var(--font-heading);
+    letter-spacing: 0;
+  }
+
+  .portal-tagline::after {
+    content: '';
+    width: 3.5em;
+    height: 1px;
+    background: linear-gradient(to right, currentColor, transparent);
+    opacity: 0.7;
+  }
+
   .portal-title {
     color: #f3f1eb;
     font-family: 'Portal Title', var(--font-heading);
-    margin-top: 22px;
+    margin-top: 16px;
     font-size: 6rem;
     line-height: 0.98;
     letter-spacing: 0;
@@ -406,34 +413,6 @@ const photoHref = localizePath('/photo/', lang);
     }
   }
 
-  .portal-id {
-    margin-top: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 12px;
-    letter-spacing: 0.04em;
-    color: var(--text-dim);
-  }
-
-  .portal-name {
-    color: var(--text);
-    font-weight: 600;
-  }
-
-  .portal-div {
-    color: var(--text-faint);
-  }
-
-  .portal-lead {
-    margin-top: 18px;
-    max-width: 30em;
-    font-size: clamp(0.98rem, 1.3vw, 1.1rem);
-    line-height: 1.9;
-    color: var(--text-dim);
-    text-wrap: pretty;
-  }
-
   .doors {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -442,13 +421,13 @@ const photoHref = localizePath('/photo/', lang);
   }
 
   .door {
+    container-type: inline-size;
     position: relative;
     -webkit-tap-highlight-color: transparent;
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: start;
-    gap: 20px;
-    padding: 20px 28px 22px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    padding: 28px 32px;
     border-radius: 16px;
     background: rgba(30, 41, 59, 0.32);
     -webkit-backdrop-filter: blur(2px);
@@ -469,20 +448,15 @@ const photoHref = localizePath('/photo/', lang);
     outline-color: var(--text);
   }
 
-  .door-index {
-    font-size: 11px;
-    color: var(--text-faint);
-    padding-top: 6px;
-    transition: color 0.4s var(--ease);
-  }
-
   .door-body {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 6px;
   }
 
   .door-en {
+    flex-basis: 100%;
     font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.24em;
@@ -492,33 +466,35 @@ const photoHref = localizePath('/photo/', lang);
 
   .door-title {
     font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    letter-spacing: 0;
     font-weight: 900;
     line-height: 1.2;
   }
 
-  .door-desc {
-    font-size: 13.5px;
-    line-height: 1.75;
-    color: var(--text-dim);
-    max-width: 28em;
-    text-wrap: balance;
+  .door-role {
+    margin-left: 18px;
+    padding-left: 18px;
+    border-left: 1px solid rgb(255 255 255 / 24%);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: color-mix(in srgb, var(--text) 40%, var(--text-dim));
   }
 
-  .door-arrow {
-    font-size: 18px;
-    color: var(--text-faint);
-    transition: transform 0.45s var(--ease), color 0.45s var(--ease);
-    padding-top: 4px;
+  @container (max-width: 460px) {
+    .door-title { font-size: 1.625rem; }
+    .door-role { margin-left: 12px; padding-left: 12px; }
+    .door-role:lang(en) { flex-basis: 100%; margin: 0; padding: 0; border: 0; }
   }
 
-  .door:hover .door-arrow {
-    transform: translateX(8px);
-    color: var(--text);
+  @container (max-width: 230px) {
+    .door-role { flex-basis: 100%; margin: 0; padding: 0; border: 0; }
+    .door-title { font-size: 1.375rem; }
   }
 
-  .door:hover .door-index,
   .door:hover .door-en {
     color: var(--text);
   }
@@ -551,6 +527,8 @@ const photoHref = localizePath('/photo/', lang);
   @media (max-width: 1080px) { .portal-title { font-size: 3.25rem; } }
   @media (max-width: 880px) { .portal-title { font-size: 2.75rem; } }
   @media (max-width: 760px) {
+    .portal-tagline { font-size: 0.9375rem; }
+    .portal-title { margin-top: 12px; }
     :global(html:has(#portal-canvas)) { background: #03101a; }
     :global(body:has(#portal-canvas)::before),
     .portal-stars { display: none; }
@@ -562,7 +540,9 @@ const photoHref = localizePath('/photo/', lang);
       justify-content: flex-start;
       padding-block: 4svh 2svh;
     }
-    .door { padding: 18px; gap: 12px; }
+    .door { padding: 20px; }
+    .door-body { row-gap: 4px; }
+    .door-role { font-size: 0.875rem; }
   }
   @media (max-width: 760px) and (orientation: portrait) {
     #portal-canvas {

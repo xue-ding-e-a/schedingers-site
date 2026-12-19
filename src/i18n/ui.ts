@@ -24,8 +24,8 @@ export const ui = {
 
     'portal.overline': 'Schedinger’s Site — 2026',
     'portal.title': '薛定谔的站点',
-    'portal.name': '薛广俭',
-    'portal.identity': '星联CSVA摄影师 / AI产品经理 · 应用物理学 2027 届',
+    'portal.photoRole': '星联CSVA摄影师',
+    'portal.devRole': 'AI产品经理',
     'portal.lead': '观测，还是建造？',
     'portal.desc': '10 幅星空长曝光作品，4 个上线的线上项目，两条线各自独立。从下面选一个入口。',
     'portal.photo': '摄影',
@@ -35,7 +35,7 @@ export const ui = {
     'portal.devEn': 'PRODUCT',
     'portal.devDesc': '4 个线上项目、AI产品实习经历，以及这个站点是怎么做出来的。',
     'portal.enter': '进入',
-    'portal.footer': '中国 · 杭州 · 济南 · 西安　|　星联CSVA摄影师 / TRAE 校园大使',
+    'portal.footer': '中国 · 杭州 · 济南 · 西安　|　TRAE 校园大使',
 
     'index.kicker': 'INDEX / 2018—2026',
     'index.title': '全部记录',
@@ -50,7 +50,7 @@ export const ui = {
     'index.empty': '没有符合条件的记录。',
 
     'photo.kicker': 'Photography / 2018—2026',
-    'photo.identity': '薛广俭 · 星联CSVA摄影师 · 佳能高校影像官',
+    'photo.identity': '薛定谔 · 星联CSVA摄影师 · 佳能高校影像官',
     'photo.title': '把时间铺开，星光就成了一幅画',
     'photo.lead': '从 2018 年开始拍星空，去过 4 个拍摄地，留下 10 幅长曝光作品。每幅都保留原始拍摄参数和当天的记录。',
     'photo.pauseMotion': '暂停动效',
@@ -103,7 +103,7 @@ export const ui = {
     'atlas.hint': '每张照片都用线挂在拍摄地上，点击查看作品。',
 
     'dev.kicker': 'Product / 2024—2026',
-    'dev.identity': '薛广俭 · AI产品经理 · 应用物理学 2027 届',
+    'dev.identity': '薛广俭 · AI产品经理',
     'dev.title': '用代码，再观测一次',
     'dev.lead': '目前在山东向上做 AI产品经理，曾在新东方实习，也在字节跳动做 TRAE 校园大使：把重复流程拆成字段和规则，用自动化替团队省时间，再把结果做成能上线的页面。',
     'dev.terminal1': '4 个上线项目 · 11 个自动化流程',
@@ -193,8 +193,8 @@ export const ui = {
 
     'portal.overline': 'Schedinger’s Site — 2026',
     'portal.title': "Schrödinger's Site",
-    'portal.name': 'Xue Guangjian',
-    'portal.identity': 'CSVA Astrophotographer / AI Product Manager · Applied Physics, Class of 2027',
+    'portal.photoRole': 'CSVA Astrophotographer',
+    'portal.devRole': 'AI Product Manager',
     'portal.lead': 'Observe, or build?',
     'portal.desc': 'Ten long-exposure nightscapes and four shipped web projects, on two independent tracks. Pick a door below.',
     'portal.photo': 'Photography',
@@ -204,7 +204,7 @@ export const ui = {
     'portal.devEn': 'PRODUCT',
     'portal.devDesc': 'Four live projects, AI product internships, and how this site was built.',
     'portal.enter': 'Enter',
-    'portal.footer': "Hangzhou / Jinan / Xi'an, China　|　CSVA Astrophotographer / TRAE Campus Ambassador",
+    'portal.footer': "Hangzhou / Jinan / Xi'an, China　|　TRAE Campus Ambassador",
 
     'index.kicker': 'INDEX / 2018—2026',
     'index.title': 'Everything, indexed',
@@ -219,7 +219,7 @@ export const ui = {
     'index.empty': 'No entries match this filter.',
 
     'photo.kicker': 'Photography / 2018—2026',
-    'photo.identity': 'Xue Guangjian · CSVA Astrophotographer · Canon Campus Imaging Officer',
+    'photo.identity': 'Schedinger · CSVA Astrophotographer · Canon Campus Imaging Officer',
     'photo.title': 'Stretch time out, and starlight becomes a painting',
     'photo.lead': 'Shooting the night sky since 2018: four locations, ten long exposures, each kept with its original capture settings and the notes from that night.',
     'photo.pauseMotion': 'Pause animation',
@@ -272,7 +272,7 @@ export const ui = {
     'atlas.hint': 'Every photo hangs from its shooting location. Click one to view the work.',
 
     'dev.kicker': 'Product / 2024—2026',
-    'dev.identity': 'Xue Guangjian · AI Product Manager · Applied Physics, Class of 2027',
+    'dev.identity': 'Xue Guangjian · AI Product Manager',
     'dev.title': 'Observe it again, in code',
     'dev.lead': 'I work as an AI Product Manager at Shandong Xiangshang. I also interned at New Oriental and served as a TRAE campus ambassador at ByteDance. I turn repetitive workflows into fields and rules, automate them to save time, and build pages people can use.',
     'dev.terminal1': '4 shipped projects · 11 automation flows',
