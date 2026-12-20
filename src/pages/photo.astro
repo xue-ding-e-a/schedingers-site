@@ -430,8 +430,11 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       width: 100%;
       aspect-ratio: 3 / 2;
       mask-image: linear-gradient(
-        transparent, #0005 5%, #000e 12%, black 17%,
-        black 83%, #000e 88%, #0005 95%, transparent
+        transparent 2%, #00000003 5%, #00000014 8%, #00000035 11%,
+        #00000066 14%, #00000099 17%, #000000ca 20%, #000000eb 23%,
+        #000000fc 26%, black 29%, black 79%, #000000fc 81%,
+        #000000eb 83%, #000000ca 85%, #00000099 87%, #00000066 89%,
+        #00000035 91%, #00000014 93%, #00000003 95%, transparent 97%
       );
     }
 
