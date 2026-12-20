@@ -539,21 +539,22 @@ const photoHref = localizePath('/photo/', lang);
   @media (max-width: 1080px) { .portal-title { font-size: 3.25rem; } }
   @media (max-width: 880px) { .portal-title { font-size: 2.75rem; } }
   @media (max-width: 760px), (orientation: landscape) and (max-height: 540px) {
-    .doors { --door-text-scale: 0.54; }
+    .doors { --door-text-scale: 0.648; }
+    .door-body { row-gap: 7.2px; }
   }
   @media (max-width: 760px) {
     .portal-tagline { font-size: 0.9375rem; }
     .portal-title { margin-top: 12px; }
     :global(body:has(#portal-canvas)::before) { display: none; }
     .doors {
-      margin-top: 12px;
+      margin-top: 28px;
       grid-template-columns: 1fr;
     }
     .portal-core {
       padding-block: 4svh 2svh;
     }
-    .door { padding: 15px 20px; }
-    .door-body { row-gap: 4px; }
+    .door { padding: 18px 20px; }
+    .door-body { row-gap: 4.8px; }
     .door-role { font-size: calc(0.875rem * var(--door-text-scale)); }
     .portal-foot { grid-template-columns: 1fr; gap: 3px; padding-top: 16px; }
     .portal-links { justify-content: flex-start; gap: 0 14px; }
@@ -582,7 +583,7 @@ const photoHref = localizePath('/photo/', lang);
       transform: rotate(90deg);
     }
     .doors { gap: clamp(8px, 2dvh - 1px, 16px); }
-    .door { padding-block: clamp(7px, 6dvh - 36px, 15px); }
+    .door { padding-block: clamp(8.4px, 7.2dvh - 43.2px, 18px); }
   }
   @media (max-width: 760px) and (orientation: portrait) and (max-height: 760px) {
     .portal { padding-block: 16px max(10px, env(safe-area-inset-bottom)); }
@@ -594,17 +595,21 @@ const photoHref = localizePath('/photo/', lang);
     .portal-foot small { padding-top: 4px; }
     .portal-links { column-gap: 10px; }
   }
+  @media (max-width: 760px) and (orientation: portrait) and (max-height: 640px) {
+    .portal-foot { padding-top: 5px; line-height: 1.25; }
+    .portal-links a { padding-block: 1px; }
+  }
   @media (orientation: landscape) and (max-height: 540px) {
     .portal-sky, .portal { --sky-height: calc(100dvh - 140px); }
-    .portal { min-height: 100dvh; padding-block: 10px; }
+    .portal { min-height: 100dvh; padding-block: 10px max(2px, env(safe-area-inset-bottom)); }
     .portal-core { min-height: auto; flex: 1 0 auto; padding-block: 8px; }
     .portal-title { font-size: 1.875rem; margin-top: 4px; }
     .portal-tagline { font-size: 0.875rem; }
     .doors { grid-template-columns: 1fr 1fr; margin-top: 6px; gap: 10px; }
-    .door { padding: 8px 12px; }
+    .door { padding: 9.6px 12px; }
     .door-title { font-size: calc(1.25rem * var(--door-text-scale)); }
     .door-role { font-size: calc(0.8125rem * var(--door-text-scale)); }
-    .portal-foot { gap: 0; padding-top: 6px; font-size: 12px; }
+    .portal-foot { gap: 0; padding-top: 2px; font-size: 12px; }
     .portal-foot small { padding-top: 2px; }
   }
   @media (max-width: 470px) { .portal-title { font-size: 2.125rem; } }
