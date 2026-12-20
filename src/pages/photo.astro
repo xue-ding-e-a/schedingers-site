@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import heroFrames from '../assets/photo/star-trails-frames.webp?url';
 import heroVideo from '../assets/photo/star-trails-loop.mp4?url';
 import heroPoster from '../assets/photo/star-trails-poster.webp?url';
 import mobileHeroVideo from '../assets/photo/star-trails-mobile.mp4?url';
@@ -50,6 +51,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
         <source src={mobileHeroVideo} media="(pointer: coarse), (max-width: 1024px)" type="video/mp4" />
         <source src={heroVideo} type="video/mp4" />
       </video>
+      <canvas class="hero-frames" data-src={heroFrames} width="540" height="360" hidden aria-hidden="true"></canvas>
       <div class="hero-veil" aria-hidden="true"></div>
     </div>
     <div class="hero-inner container-wide reveal">
@@ -76,42 +78,90 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
         const hero = document.currentScript.closest('[data-hero]');
         const video = hero.querySelector('video');
         const toggle = hero.querySelector('.hero-motion-toggle');
+        const canvas = hero.querySelector('canvas');
+        const mobile = matchMedia('(pointer: coarse), (max-width: 1024px)').matches;
         let userPaused = false;
+        let frames;
+        let timer;
+        let watchdog;
+        let index = 0;
 
-        function updateLabel() {
-          toggle.textContent = video.paused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel;
+        function label(paused) {
+          toggle.hidden = false;
+          toggle.textContent = paused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel;
+        }
+
+        // The sheet contains one two-second cycle, six columns by five rows.
+        function animate() {
+          if (timer || userPaused || document.hidden || !frames?.naturalWidth) return;
+          const ctx = canvas.getContext('2d');
+          const { width, height } = canvas;
+          function draw() {
+            ctx.drawImage(frames, index % 6 * width, Math.floor(index / 6) * height,
+              width, height, 0, 0, width, height);
+            index = (index + 1) % 30;
+          }
+          draw();
+          canvas.hidden = false;
+          timer = setInterval(draw, 1000 / 15);
+          label(false);
+        }
+
+        function fallback() {
+          if (userPaused || frames || document.hidden) return;
+          if (!mobile) return label(video.paused);
+          frames = new Image();
+          frames.onload = animate;
+          frames.onerror = () => {
+            frames = undefined;
+            label(true);
+          };
+          frames.src = canvas.dataset.src;
+          video.autoplay = false;
+          video.pause();
         }
 
         function play() {
-          if (userPaused || !video.paused) return;
-          video.muted = true;
-          // If autoplay is blocked, retry on interaction and keep the button usable.
-          video.play().catch(updateLabel);
+          if (userPaused || document.hidden) return;
+          if (frames) return animate();
+          video.defaultMuted = video.muted = video.playsInline = true;
+          clearTimeout(watchdog);
+          const start = video.currentTime;
+          // Mobile browsers can leave play() pending without advancing a frame.
+          watchdog = setTimeout(() => {
+            if (video.paused || Math.abs(video.currentTime - start) < 0.001) fallback();
+          }, 2500);
+          video.play().catch(fallback);
         }
 
-        video.addEventListener('play', updateLabel);
-        video.addEventListener('pause', updateLabel);
-        video.addEventListener('canplay', play, { once: true });
-        window.addEventListener('pageshow', play);
-        document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) play();
+        video.addEventListener('playing', () => {
+          if (frames || userPaused) video.pause();
+          else label(false);
         });
-        function retryOnGesture(event) {
-          if (!toggle.contains(event.target)) play();
+        video.addEventListener('pause', () => {
+          if (!frames && !userPaused && !document.hidden) fallback();
+        });
+        window.addEventListener('pageshow', play);
+        function stopFrames() {
+          clearInterval(timer);
+          timer = undefined;
         }
-        document.addEventListener('click', retryOnGesture);
-        document.addEventListener('keydown', retryOnGesture);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stopFrames();
+          else play();
+        });
         toggle.addEventListener('click', () => {
-          userPaused = !video.paused;
-          video.autoplay = !userPaused;
-          if (userPaused) video.pause();
-          else {
+          userPaused = frames ? !!timer : !video.paused;
+          if (userPaused) {
+            video.autoplay = false;
+            video.pause();
+            stopFrames();
+            label(true);
+          } else {
             if (video.error) video.load();
             play();
           }
         });
-        toggle.hidden = false;
-        updateLabel();
         play();
       })();
     </script>
@@ -180,6 +230,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
     inset: 0;
   }
 
+  .hero-frames,
   .hero-video {
     position: absolute;
     inset: 0;
