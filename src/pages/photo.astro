@@ -429,13 +429,10 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       inset: auto;
       width: 100%;
       aspect-ratio: 3 / 2;
-      mask-image: linear-gradient(
-        transparent 2%, #00000003 5%, #00000014 8%, #00000035 11%,
-        #00000066 14%, #00000099 17%, #000000ca 20%, #000000eb 23%,
-        #000000fc 26%, black 29%, black 79%, #000000fc 81%,
-        #000000eb 83%, #000000ca 85%, #00000099 87%, #00000066 89%,
-        #00000035 91%, #00000014 93%, #00000003 95%, transparent 97%
-      );
+      /* 上下各 17% 使用五次平滑曲线，透明度加入轻微抖动以打散横向色带。 */
+      mask-image: url('../assets/photo/hero-fade.png');
+      mask-size: 96px 100%;
+      mask-repeat: repeat-x;
     }
 
     .hero-video,
@@ -485,7 +482,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
     .hero-inner {
       order: 1;
       padding-top: calc(var(--head-h, var(--nav-h)) + 24px);
-      padding-bottom: 36px;
+      padding-bottom: 12px;
     }
   }
 
