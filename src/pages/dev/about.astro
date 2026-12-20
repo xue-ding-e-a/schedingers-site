@@ -232,10 +232,10 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
       <p class="now-text">{now[lang]}</p>
       <div class="now-links">
         <a class="btn" href={localizePath('/projects', lang)}>
-          {t('aboutDev.projectsCta')} <span class="arrow" aria-hidden="true">→</span>
+          {t('aboutDev.projectsCta')}
         </a>
         <a class="btn" href={localizePath('/build', lang)}>
-          {t('aboutDev.buildCta')} <span class="arrow" aria-hidden="true">→</span>
+          {t('aboutDev.buildCta')}
         </a>
       </div>
     </div>

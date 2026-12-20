@@ -20,13 +20,13 @@ const sources = [
 
 <a class="plate work-card-interaction" href={localizePath(`/works/${work.slug}`, lang)}>
   <figure>
-    <span class="media" style={`background:${work.color}`}>
+    <span class="media photo-frame" style={`background:${work.color}`}>
       <img src={withBase(work.thumb)} srcset={sources}
         sizes={featured ? '(max-width: 760px) 92vw, min(62vw, 960px)' : '(max-width: 760px) 92vw, min(58vw, 840px)'}
         alt="" width={work.width} height={work.height} loading={featured ? 'eager' : 'lazy'}
         fetchpriority={featured ? 'high' : 'auto'} decoding="async" />
     </span>
-    <figcaption><span>{work.title[lang]}</span><span class="arrow" aria-hidden="true">↗</span></figcaption>
+    <figcaption><span>{work.title[lang]}</span></figcaption>
   </figure>
 </a>
 

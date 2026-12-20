@@ -34,7 +34,6 @@ const t = useTranslations(lang);
           <span class="name">{s.name[lang]}</span>
           <span class="desc">{s.desc[lang]}</span>
         </span>
-        <span class="go" aria-hidden="true">→</span>
       </a>
     );
   })}
@@ -127,19 +126,6 @@ const t = useTranslations(lang);
     -webkit-box-orient: vertical;
     overflow: hidden;
     max-width: 46ch;
-  }
-
-  .go {
-    position: absolute;
-    right: 18px;
-    bottom: 22px;
-    color: rgba(255, 255, 255, 0.72);
-    transition: transform 0.4s var(--ease), color 0.4s var(--ease);
-  }
-
-  .card:hover .go {
-    transform: translateX(6px);
-    color: var(--warm);
   }
 
   .card:focus-visible {

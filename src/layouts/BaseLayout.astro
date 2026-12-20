@@ -475,7 +475,7 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
                 <span class="mono">{t('site.tagline')}</span>
               </div>
               <div class="foot-links">
-                <a href={localizePath('/', lang)}>{t('footer.back')}</a>
+                <a class="btn" href={localizePath('/', lang)}>{t('footer.back')}</a>
               </div>
               <p class="foot-note mono">
                 © {new Date().getFullYear()} Schedinger · {t('footer.rights')}
@@ -741,7 +741,7 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
       }
 
       /* 导航按钮的磨砂玻璃底 */
-      .site-head[data-section='photo'] {
+      html[data-world='photo'] {
         --chip-bg: rgba(255, 255, 255, 0.06);
         --chip-bg-hover: rgba(255, 255, 255, 0.13);
         --chip-highlight: rgba(255, 255, 255, 0.16);
@@ -754,19 +754,13 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
       }
 
       /* 关于 / 联系：完全沿用当前主线的导航栏外观 */
-      html[data-world='photo'] .site-head.preserve-world-nav {
-        --chip-bg: rgba(255, 255, 255, 0.06);
-        --chip-bg-hover: rgba(255, 255, 255, 0.13);
-        --chip-highlight: rgba(255, 255, 255, 0.16);
-      }
-
       html[data-world='dev'] .site-head.preserve-world-nav {
         --chip-bg: rgba(255, 255, 255, 0.55);
         --chip-bg-hover: #ffffff;
         --chip-highlight: rgba(255, 255, 255, 0.9);
       }
 
-      .site-head[data-section='neutral'] {
+      :where(html:not([data-world='photo'])) .site-head[data-section='neutral'] {
         --chip-bg: rgba(255, 255, 255, 0.05);
         --chip-bg-hover: rgba(255, 255, 255, 0.1);
         --chip-highlight: rgba(255, 255, 255, 0.14);
@@ -1151,23 +1145,34 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
       /* 导航按钮：磨砂玻璃胶囊，无描边、无强调线 */
       .nav-link {
         font-size: 13px;
-        color: var(--text-dim);
         padding: 6px 13px;
         border: 0;
         border-radius: 999px;
+      }
+
+      .nav-link,
+      html[data-world='photo'] :is(.btn, .chip, .hero-motion-toggle, .series-link, .contact button[data-contact-copy]) {
+        color: var(--text-dim);
         background: var(--chip-bg, transparent);
+        border-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
         /* 胶囊不叠 backdrop-filter：Firefox 会采样并饱和放大背后的首屏照片，造成跨浏览器色差 */
         box-shadow: inset 0 1px 0 var(--chip-highlight, transparent);
         transition: color 0.3s var(--ease), background 0.3s var(--ease),
           box-shadow 0.3s var(--ease);
       }
 
-      .nav-link:hover,
-      .nav-link.is-active {
+      .nav-link:is(:hover, .is-active),
+      html[data-world='photo'] :is(.btn, .chip, .hero-motion-toggle, .series-link, .contact button[data-contact-copy]):is(:hover, :focus-visible, [aria-pressed='true']) {
         color: var(--text);
         background: var(--chip-bg-hover, transparent);
         box-shadow: inset 0 1px 0 var(--chip-highlight, transparent),
           0 6px 16px -12px rgba(0, 0, 0, 0.55);
+      }
+
+      html[data-world='photo'] .btn:hover {
+        transform: none;
       }
 
       .head-tools {
@@ -1274,14 +1279,6 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
         gap: 26px;
         font-size: 13px;
         color: var(--text-dim);
-      }
-
-      .foot-links a {
-        transition: color 0.3s var(--ease);
-      }
-
-      .foot-links a:hover {
-        color: var(--text);
       }
 
       .foot-note {

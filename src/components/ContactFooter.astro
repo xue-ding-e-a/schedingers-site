@@ -87,7 +87,7 @@ const details = [
   .row {
     display: grid;
     grid-template-columns: 4.5rem minmax(0, 1fr);
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
     padding-block: 10px;
     border-bottom: 1px solid var(--line);
@@ -96,9 +96,9 @@ const details = [
   .contact dt { font-size: 11px; }
   .contact dd {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px 16px;
     flex-wrap: wrap;
     overflow-wrap: anywhere;
     font-size: 14px;
@@ -109,8 +109,13 @@ const details = [
     background: var(--btn-bg);
     border: 1px solid var(--line);
     border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 11px;
+    flex: none;
+    min-height: 36px;
+    min-width: 84px;
+    padding: 8px 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: nowrap;
   }
   .contact button:hover { color: var(--text); background: var(--btn-hover-bg); }
   .contact small {
@@ -121,5 +126,9 @@ const details = [
   @media (max-width: 720px) {
     .contact { grid-template-columns: 1fr; }
     .row { grid-template-columns: 4rem minmax(0, 1fr); }
+  }
+  @media (max-width: 400px) {
+    .row:has(button) { grid-template-columns: 1fr; gap: 4px; }
+    .contact button { padding-inline: 12px; min-width: 76px; }
   }
 </style>

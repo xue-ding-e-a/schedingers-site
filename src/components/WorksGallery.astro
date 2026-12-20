@@ -1,5 +1,6 @@
 ---
 import WorkCard from './WorkCard.astro';
+import { mobilePhotoGap, mobileWorkWidth } from '../data/mobileWorkSize';
 import { getWork, type Work } from '../data/works';
 import type { Lang } from '../i18n/ui';
 
@@ -40,8 +41,6 @@ const pairColumns = (left: Work, right: Work) => `${displayWidths[left.slug]} ${
 
 // 移动端排版：横幅作品逐行单列居中，统一按「银河落入雪山」铺满页面后的高度呈现；
 // 两张竖图并排于「星落古寨」之后，两图宽度加间距正好铺满页面。
-const mobileAnchor = getWork('galactic-arch-snow-mountain')!;
-const mobileBaseRatio = mobileAnchor.height / mobileAnchor.width;
 const mobileOrder = [
   'galactic-arch-snow-mountain',
   'star-trails-river',
@@ -54,20 +53,16 @@ const mobileOrder = [
   'plank-road-star-bridge',
   'prairie-starry-night',
 ];
-// 单幅作品相对基准高度的放大倍数
-const mobileScale: Record<string, number> = {
-  'stars-fall-on-village': 1.25,
-};
 const mobileVars = (work: Work) => {
   const portrait = work.height > work.width;
-  const scale = mobileScale[work.slug] ?? 1;
-  const width = portrait ? '100%' : `${(mobileBaseRatio * ratio(work) * scale * 100).toFixed(4)}cqw`;
+  const width = mobileWorkWidth(work);
   const span = portrait ? 'auto' : '1 / -1';
   return `--mobile-order:${mobileOrder.indexOf(work.slug) + 1};--mobile-w:${width};--mobile-span:${span}`;
 };
 ---
 
 <div class="works-layout" style={{
+  '--mobile-photo-gap': mobilePhotoGap,
   '--upper-left-height': `calc(${displayWidths[upperLeft.slug]} / ${ratio(upperLeft)})`,
   '--upper-right-height': `calc(${displayWidths[upperRight.slug]} / ${ratio(upperRight)})`,
   '--lower-left-ratio': ratio(lowerLeft),
@@ -161,7 +156,7 @@ const mobileVars = (work: Work) => {
   [hidden] { display: none; }
 
   @media (max-width: 640px) {
-    .works-layout { --photo-gap: 24px; }
+    .works-layout { --photo-gap: var(--mobile-photo-gap); }
 
     /* 移动端：横幅作品一行一张、按「银河落入雪山」的高度居中；两张竖图并排铺满页面 */
     .curated-works {

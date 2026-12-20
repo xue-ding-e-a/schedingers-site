@@ -436,14 +436,6 @@ h4 {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
 }
 
-.btn .arrow {
-  transition: transform 0.25s ease;
-}
-
-.btn:hover .arrow {
-  transform: translateX(4px);
-}
-
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
@@ -468,10 +460,6 @@ h4 {
   background: var(--btn-hover-bg);
   color: var(--text);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-}
-
-.btn-ghost:hover .arrow {
-  transform: translate(2px, -2px);
 }
 
 .chip {

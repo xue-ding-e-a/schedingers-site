@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CollectionWork from '../../components/CollectionWork.astro';
 import { series } from '../../data/series';
+import { mobileWorkWidth } from '../../data/mobileWorkSize';
 import { works, sortByDate } from '../../data/works';
 import { useTranslations, localizePath, withBase, formatDate } from '../../i18n/utils';
 import type { Lang } from '../../i18n/ui';
@@ -15,8 +16,7 @@ const { lang = 'zh' } = Astro.props as { lang?: Lang };
 const t = useTranslations(lang);
 const list = sortByDate(works.filter((w) => w.series === s.slug));
 const cover = list.find((work) => work.slug === s.cover)!;
-const remaining = list.filter((work) => work !== cover);
-const rows = Array.from({ length: Math.ceil(remaining.length / 2) }, (_, i) => remaining.slice(i * 2, i * 2 + 2));
+const rows = Array.from({ length: Math.ceil(list.length / 2) }, (_, i) => list.slice(i * 2, i * 2 + 2));
 
 const dates = list.map((work) => work.date).sort();
 const period =
@@ -32,7 +32,7 @@ const rotations = [-4, 3, -2.5];
   </Fragment>
 
   <section class="hero container-wide">
-    <a class="back mono reveal" href={localizePath('/collections', lang)}>← {t('series.back')}</a>
+    <a class="btn btn-back reveal" href={localizePath('/collections', lang)} title={t('series.back')}>{t('common.back')}</a>
     <div class="hero-text reveal">
       <p class="kicker">{t('series.region')} · {s.region[lang]}</p>
       <h1 class="display">{s.name[lang]}</h1>
@@ -47,7 +47,7 @@ const rotations = [-4, 3, -2.5];
       <p class="wall-hint mono">{t('series.wallHint')}</p>
     </div>
     <div
-      class:list={['memory-wall', `count-${list.length}`]}
+      class:list={['memory-wall', 'photo-frame', `count-${list.length}`]}
       data-wall
       style={`background-image:url(${withBase(s.atlasImage)})`}
     >
@@ -95,7 +95,7 @@ const rotations = [-4, 3, -2.5];
           '--row-width': `${ratios.reduce((sum, ratio) => sum + ratio, 0) * 460}px`,
         }}>
           {row.map((work) => (
-            <div class:list={['plate-wrap', { portrait: work.height > work.width }]}>
+            <div class="plate-wrap" style={{ '--mobile-w': mobileWorkWidth(work), '--image-ratio': work.width / work.height }}>
               <CollectionWork {work} {lang} />
             </div>
           ))}
@@ -324,15 +324,6 @@ const rotations = [-4, 3, -2.5];
     padding-bottom: clamp(18px, 3vw, 32px);
   }
 
-  .back {
-    color: var(--text-faint);
-    transition: color 0.3s var(--ease);
-  }
-
-  .back:hover {
-    color: var(--text);
-  }
-
   .hero-text {
     margin-top: 32px;
   }
@@ -376,10 +367,7 @@ const rotations = [-4, 3, -2.5];
   .memory-wall {
     position: relative;
     height: clamp(400px, 44vw, 580px);
-    overflow: hidden;
     isolation: isolate;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 3px;
     background-color: #17181c;
     background-size: cover;
     background-position: center;
@@ -580,11 +568,16 @@ const rotations = [-4, 3, -2.5];
     margin-inline: auto;
   }
   @media (max-width: 760px) {
-    .pair { grid-template-columns: minmax(0, 1fr); }
-    .pair { row-gap: 30px; }
-    /* 手机端压缩图片显示尺寸：不再整幅铺满内容宽，按比例收窄后居中 */
-    .plate-wrap { width: min(100%, 300px); justify-self: center; }
-    .plate-wrap.portrait { width: min(70%, 230px); }
+    .btn-back { padding: 10.65px 20px; }
+    .gallery { container-type: inline-size; }
+    .plate-wrap { width: var(--mobile-w); justify-self: center; }
+    .plate-wrap :global(.photo-frame) { aspect-ratio: var(--image-ratio); }
+    .plate-wrap :global(img) { height: 100%; object-fit: contain; }
+    .pair {
+      width: 100%;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 30px;
+    }
 
     .memory-wall { height: 440px; }
     .polaroid { width: 148px; padding: 6px 6px 0; }

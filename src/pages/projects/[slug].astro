@@ -18,7 +18,7 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
 
 <BaseLayout lang={lang} title={p.name[lang]} description={p.tagline[lang]} section="dev" accent="cool">
   <section class="head container-wide reveal">
-    <a class="back mono" href={localizePath('/projects', lang)}>← {t('projects.back')}</a>
+    <a class="btn btn-back" href={localizePath('/projects', lang)} title={t('projects.back')}>{t('common.back')}</a>
 
     <div class="head-main">
       <div class="head-text">
@@ -29,12 +29,10 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
         <div class="actions">
           <a class="btn" href={liveHref} target={isSelf ? undefined : '_blank'} rel="noopener">
             {isSelf ? t('dev.viewBuild') : t('projects.viewLive')}
-            <span class="arrow" aria-hidden="true">→</span>
           </a>
           {p.repoUrl && (
             <a class="btn btn-ghost" href={p.repoUrl} target="_blank" rel="noopener">
               {t('projects.source')}
-              <span class="arrow" aria-hidden="true">↗</span>
             </a>
           )}
         </div>
@@ -107,15 +105,6 @@ const related = projects.filter((x) => x.slug !== p.slug).slice(0, 3);
 <style>
   .head {
     padding-top: clamp(40px, 6vw, 84px);
-  }
-
-  .back {
-    color: var(--text-faint);
-    transition: color 0.3s var(--ease);
-  }
-
-  .back:hover {
-    color: var(--text);
   }
 
   .head-main {

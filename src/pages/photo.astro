@@ -72,7 +72,9 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
         data-play-label={t('photo.playMotion')}
         hidden
       >{t('photo.pauseMotion')}</button>
-      <span class="scroll-cue mono">SCROLL ↓</span>
+      <div class="scroll-cue">
+        <a class="btn" href="#featured" aria-label={`SCROLL · ${t('photo.featured')}`}>SCROLL</a>
+      </div>
     </div>
     <script is:inline>
       (() => {
@@ -174,7 +176,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
     </script>
   </section>
 
-  <section class="section container-wide">
+  <section id="featured" class="section container-wide">
     <div class="sec-head reveal">
       <div>
         <p class="kicker">{t('photo.featured')}</p>
@@ -182,7 +184,6 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       </div>
       <a class="btn" href={localizePath('/works', lang)}>
         {t('photo.viewAll')}
-        <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
 
@@ -209,7 +210,6 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       </div>
       <a class="btn" href={localizePath('/collections', lang)}>
         {t('photo.viewSeries')}
-        <span class="arrow" aria-hidden="true">→</span>
       </a>
     </div>
 
@@ -296,7 +296,15 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
 
   .scroll-cue {
     margin-left: auto;
-    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .scroll-cue .btn {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+
+  #featured {
+    scroll-margin-top: var(--head-h, var(--nav-h));
   }
 
   .hero-motion-toggle {
@@ -421,6 +429,10 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       inset: auto;
       width: 100%;
       aspect-ratio: 3 / 2;
+      mask-image: linear-gradient(
+        transparent, #0005 5%, #000e 12%, black 17%,
+        black 83%, #000e 88%, #0005 95%, transparent
+      );
     }
 
     .hero-video,
@@ -429,7 +441,6 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       height: 100%;
     }
 
-    /* 取消星轨动画下方的黑色渐变遮罩，视频画面完整呈现 */
     .hero-veil {
       display: none;
     }
@@ -447,7 +458,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
       text-align: left;
     }
 
-    .hero-meta > .mono:not(.scroll-cue) {
+    .hero-meta > .mono {
       white-space: nowrap;
     }
 

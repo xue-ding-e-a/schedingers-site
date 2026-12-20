@@ -12,7 +12,7 @@ const t = useTranslations(lang);
     <p class="code mono">404</p>
     <h1 class="display">{t('404.title')}</h1>
     <p class="lead">{t('404.desc')}</p>
-    <a class="btn" href={localizePath('/', lang)}>{t('404.back')} <span class="arrow">→</span></a>
+    <a class="btn btn-back" href={localizePath('/', lang)} title={t('404.back')}>{t('common.back')}</a>
     <div class="stars" aria-hidden="true"></div>
   </section>
 </BaseLayout>
