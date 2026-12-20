@@ -105,7 +105,7 @@ const notes = series.map((s) => {
     </div>
     <svg class="wall-threads" data-threads aria-hidden="true"></svg>
     {notes.map((n, index) => (
-      <div class="atlas-group">
+      <div class="atlas-group" data-group={n.key}>
         <span
           class="wall-note"
           data-note={n.key}
@@ -419,16 +419,20 @@ const notes = series.map((s) => {
 
     .memory-wall {
       height: auto;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px 0;
-      padding-block: 18px;
+      aspect-ratio: 1 / 1.48;
+      min-height: 460px;
+      background-color: #39393b;
+      box-shadow: none;
     }
+    .memory-wall::after {
+      background: rgba(0, 0, 0, 0.12);
+    }
+    /* 底图按原比例居中，上下边缘融入同一面手记墙。 */
     .atlas-map {
-      position: relative;
-      grid-area: 2 / 1 / 3 / -1;
+      inset: 50% 0 auto;
+      transform: translateY(-50%);
       aspect-ratio: 14 / 9;
-      width: 100%;
+      mask-image: linear-gradient(transparent, black 18% 84%, transparent);
     }
     .wall-marker-ring {
       width: clamp(10px, 3.5vw, 20px);
@@ -439,36 +443,38 @@ const notes = series.map((s) => {
       width: 5px;
       height: 5px;
     }
-    .atlas-group {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding-inline: 6%;
+
+    /* 每组沿不同方向铺开，中心留给拍摄地和连线。 */
+    [data-group='pingan'] {
+      --x: 4%; --y: 5%;
+      --step: 15%; --rise: 4%;
+      --note-x: 8%; --note-y: 28%;
     }
-    .atlas-group:nth-last-child(-n+2) {
-      flex-direction: column-reverse;
+    [data-group='guanshan'] {
+      --x: 49%; --y: 26%;
+      --step: 13%; --rise: -3%;
+      --note-x: 64%; --note-y: 3%;
     }
-    .atlas-photos {
-      display: flex;
-      justify-content: center;
-      width: 100%;
+    [data-group='jiuzhaigou'] {
+      --x: 5%; --y: 67%;
+      --step: 16%; --rise: 2%;
+      --note-x: 24%; --note-y: 83.5%;
     }
-    .overview-wall .polaroid,
-    .overview-wall .polaroid.is-portrait {
-      position: relative;
-      inset: auto;
-      width: 38%;
-      min-width: 0;
-      padding: clamp(3px, 0.7vw, 6px);
-      aspect-ratio: 4 / 5;
+    [data-group='xianyou'] {
+      --x: 63%; --y: 56%;
+      --note-x: 63%; --note-y: 74%;
     }
-    .polaroid + .polaroid { margin-left: -7%; }
-    .polaroid img {
-      height: 100%;
-      object-fit: cover;
+    .overview-wall .polaroid {
+      left: calc(var(--x) + var(--i, 0) * var(--step, 0%));
+      top: calc(var(--y) + var(--i, 0) * var(--rise, 0%));
+      width: 21%;
+      padding: clamp(3px, 0.8vw, 6px);
+      rotate: calc(var(--rot) * 0.8);
     }
+    .polaroid:nth-child(2) { --i: 1; }
+    .polaroid:nth-child(3) { --i: 2; }
+    .overview-wall .polaroid.is-portrait { width: 17%; }
+    [data-group='xianyou'] .polaroid { width: 29%; }
     .pin {
       width: 10px;
       height: 10px;
@@ -476,15 +482,19 @@ const notes = series.map((s) => {
       top: -5px;
     }
     .wall-note {
-      position: relative;
-      inset: auto;
-      width: min(100%, 170px);
-      padding: 9px 6px 6px;
-      text-align: center;
+      left: var(--note-x);
+      top: var(--note-y);
+      width: 31%;
+      padding: 8px 6px 5px;
+      rotate: var(--nrot);
     }
+    .wall-note[data-note="xianyou"] { width: 34%; }
+    .note-name { font-size: clamp(10px, 2.9vw, 15px); }
+    .note-region { font-size: clamp(9px, 2.4vw, 12px); }
     .note-date {
+      line-height: 1.3;
       white-space: normal;
-      font-size: 9px;
+      font-size: clamp(8px, 2vw, 11px);
     }
   }
 </style>
