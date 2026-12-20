@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import heroFrames from '../assets/photo/star-trails-frames.webp?url';
+import heroFramesNext from '../assets/photo/star-trails-frames-2.webp?url';
 import heroVideo from '../assets/photo/star-trails-loop.mp4?url';
 import heroPoster from '../assets/photo/star-trails-poster.webp?url';
 import mobileHeroVideo from '../assets/photo/star-trails-mobile.mp4?url';
@@ -48,10 +49,10 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
         playsinline
         loop
       >
-        <source src={mobileHeroVideo} media="(pointer: coarse), (max-width: 1024px)" type="video/mp4" />
         <source src={heroVideo} type="video/mp4" />
+        <source src={mobileHeroVideo} type="video/mp4" />
       </video>
-      <canvas class="hero-frames" data-src={heroFrames} width="540" height="360" hidden aria-hidden="true"></canvas>
+      <canvas class="hero-frames" data-src={heroFrames} data-next={heroFramesNext} width="1200" height="800" hidden aria-hidden="true"></canvas>
       <div class="hero-veil" aria-hidden="true"></div>
     </div>
     <div class="hero-inner container-wide reveal">
@@ -82,6 +83,7 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
         const mobile = matchMedia('(pointer: coarse), (max-width: 1024px)').matches;
         let userPaused = false;
         let frames;
+        let nextFrames;
         let timer;
         let watchdog;
         let index = 0;
@@ -91,15 +93,16 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
           toggle.textContent = paused ? toggle.dataset.playLabel : toggle.dataset.pauseLabel;
         }
 
-        // The sheet contains one two-second cycle, six columns by five rows.
+        // Each 3x5 sheet holds one second. Start before the second sheet arrives.
         function animate() {
           if (timer || userPaused || document.hidden || !frames?.naturalWidth) return;
           const ctx = canvas.getContext('2d');
           const { width, height } = canvas;
           function draw() {
-            ctx.drawImage(frames, index % 6 * width, Math.floor(index / 6) * height,
+            const frame = index % 15;
+            ctx.drawImage(index < 15 ? frames : nextFrames, frame % 3 * width, Math.floor(frame / 3) * height,
               width, height, 0, 0, width, height);
-            index = (index + 1) % 30;
+            index = (index + 1) % (nextFrames?.naturalWidth ? 30 : 15);
           }
           draw();
           canvas.hidden = false;
@@ -111,7 +114,11 @@ const stripMaxRatio = Math.max(...featuredByOrder.map((w) => w.width / w.height)
           if (userPaused || frames || document.hidden) return;
           if (!mobile) return label(video.paused);
           frames = new Image();
-          frames.onload = animate;
+          frames.onload = () => {
+            animate();
+            nextFrames = new Image();
+            nextFrames.src = canvas.dataset.next;
+          };
           frames.onerror = () => {
             frames = undefined;
             label(true);
