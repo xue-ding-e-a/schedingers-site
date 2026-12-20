@@ -14,22 +14,22 @@ type Pos = [number, number];
 
 // 每个拍摄地一组照片，组内轻微错叠，组与组之间留出空隙
 // 桌面端以关山雪夜为基准：照片簇停在坐标点外侧一小段距离，不压点位与连线
-const BASES: Record<string, { d: Pos; m: Pos; sd?: Pos }> = {
-  pingan: { d: [20, 4], m: [2, 2] },
+const BASES: Record<string, { d: Pos; sd?: Pos }> = {
+  pingan: { d: [20, 4] },
   // 关山雪夜照片组横向稍收，给右侧便签留出位置
-  guanshan: { d: [58.5, 4], m: [52, 3], sd: [8, 3] },
-  jiuzhaigou: { d: [4, 38], m: [2, 40] },
-  xianyou: { d: [64, 52], m: [50, 64] },
+  guanshan: { d: [58.5, 4], sd: [8, 3] },
+  jiuzhaigou: { d: [4, 38] },
+  xianyou: { d: [64, 52] },
 };
 
-const STEP = { d: [9, 3] as Pos, m: [6, 2] as Pos };
+const STEP = { d: [9, 3] as Pos };
 
 // 便签贴在自己系列照片簇旁，不占用点位与连线
-const NOTE_LAYOUT: Record<string, { d: Pos; m: Pos }> = {
-  pingan: { d: [44, 32], m: [2, 27] },
-  guanshan: { d: [87.5, 14], m: [57, 29] },
-  jiuzhaigou: { d: [27, 68], m: [2, 66] },
-  xianyou: { d: [78, 58], m: [55, 82] },
+const NOTE_LAYOUT: Record<string, { d: Pos }> = {
+  pingan: { d: [44, 32] },
+  guanshan: { d: [87.5, 14] },
+  jiuzhaigou: { d: [27, 68] },
+  xianyou: { d: [78, 58] },
 };
 
 const markers = series.map((s) => {
@@ -51,7 +51,6 @@ const wallPoints = series.flatMap((s, seriesIndex) => {
   const stepD = base.sd ?? STEP.d;
   return items.map((w, i) => {
     const d: Pos = [base.d[0] + i * stepD[0], base.d[1] + i * stepD[1]];
-    const m: Pos = [base.m[0] + i * STEP.m[0], base.m[1] + i * STEP.m[1]];
     return {
       name: w.title[lang],
       date: formatDate(w.date, lang),
@@ -61,8 +60,6 @@ const wallPoints = series.flatMap((s, seriesIndex) => {
       marker: seriesIndex,
       dx: d[0],
       dy: d[1],
-      mx: m[0],
-      my: m[1],
       rot: rotations[(seriesIndex * 3 + i) % rotations.length],
     };
   });
@@ -82,7 +79,6 @@ const notes = series.map((s) => {
     period,
     count: items.length,
     d: NOTE_LAYOUT[s.slug].d,
-    m: NOTE_LAYOUT[s.slug].m,
     rot: series.indexOf(s) % 2 ? 2 : -2,
   };
 });
@@ -97,37 +93,42 @@ const notes = series.map((s) => {
   <div
     class="memory-wall overview-wall reveal"
     data-wall
-    style={`background-image:url(${withBase('/images/atlas/overview.jpg')})`}
   >
+    <div class="atlas-map" style={`background-image:url(${withBase('/images/atlas/overview.jpg')})`}>
+      {markers.map((m) => (
+        <span class="wall-marker" style={`left:${m.x}%;top:${m.y}%`} aria-hidden="true">
+          <span class="wall-marker-ring"></span>
+          <span class="wall-marker-dot"></span>
+          <span class="wall-marker-label mono">{m.name}</span>
+        </span>
+      ))}
+    </div>
     <svg class="wall-threads" data-threads aria-hidden="true"></svg>
-    {markers.map((m) => (
-      <span class="wall-marker" style={`left:${m.x}%;top:${m.y}%`} aria-hidden="true">
-        <span class="wall-marker-ring"></span>
-        <span class="wall-marker-dot"></span>
-        <span class="wall-marker-label mono">{m.name}</span>
-      </span>
-    ))}
-    {wallPoints.map((p) => (
-      <a
-        class:list={['polaroid', { 'is-portrait': p.portrait }]}
-        href={p.href}
-        data-marker={p.marker}
-        style={`--rot:${p.rot}deg;--dx:${p.dx}%;--dy:${p.dy}%;--mx:${p.mx}%;--my:${p.my}%`}
-      >
-        <span class="pin" aria-hidden="true"></span>
-        <img src={p.cover} alt={p.name} loading="lazy" decoding="async" title={p.name} />
-      </a>
-    ))}
-    {notes.map((n) => (
-      <span
-        class="wall-note"
-        data-note={n.key}
-        style={`--dx:${n.d[0]}%;--dy:${n.d[1]}%;--mx:${n.m[0]}%;--my:${n.m[1]}%;--nrot:${n.rot}deg`}
-      >
-        <span class="note-name">{n.name}</span>
-        <span class="note-region">{n.region}</span>
-        <span class="note-date mono">{n.period}</span>
-      </span>
+    {notes.map((n, index) => (
+      <div class="atlas-group">
+        <span
+          class="wall-note"
+          data-note={n.key}
+          style={`--dx:${n.d[0]}%;--dy:${n.d[1]}%;--nrot:${n.rot}deg`}
+        >
+          <span class="note-name">{n.name}</span>
+          <span class="note-region">{n.region}</span>
+          <span class="note-date mono">{n.period}</span>
+        </span>
+        <div class="atlas-photos">
+          {wallPoints.filter((p) => p.marker === index).map((p) => (
+            <a
+              class:list={['polaroid', { 'is-portrait': p.portrait }]}
+              href={p.href}
+              data-marker={p.marker}
+              style={`--rot:${p.rot}deg;--dx:${p.dx}%;--dy:${p.dy}%`}
+            >
+              <span class="pin" aria-hidden="true"></span>
+              <img src={p.cover} alt={p.name} loading="lazy" decoding="async" title={p.name} />
+            </a>
+          ))}
+        </div>
+      </div>
     ))}
   </div>
 </section>
@@ -216,10 +217,18 @@ const notes = series.map((s) => {
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 3px;
     background-color: #17181c;
-    background-size: 100% 100%;
-    background-position: center;
     box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
     scroll-margin-top: calc(var(--head-h, var(--nav-h)) + 16px);
+  }
+
+  .atlas-group, .atlas-photos {
+    display: contents;
+  }
+
+  .atlas-map {
+    position: absolute;
+    inset: 0;
+    background-size: 100% 100%;
   }
 
   .memory-wall::after {
@@ -409,37 +418,73 @@ const notes = series.map((s) => {
     }
 
     .memory-wall {
-      height: 720px;
+      height: auto;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 0;
+      padding-block: 18px;
     }
-    .polaroid {
-      width: 120px;
-      padding: 6px;
+    .atlas-map {
+      position: relative;
+      grid-area: 2 / 1 / 3 / -1;
+      aspect-ratio: 14 / 9;
+      width: 100%;
     }
-    .wall-marker-label {
-      display: none;
+    .wall-marker-ring {
+      width: clamp(10px, 3.5vw, 20px);
+      height: auto;
+      aspect-ratio: 1;
     }
-    .overview-wall .polaroid {
-      left: var(--mx);
-      top: var(--my);
-      width: 88px;
+    .wall-marker-dot {
+      width: 5px;
+      height: 5px;
     }
+    .atlas-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-inline: 6%;
+    }
+    .atlas-group:nth-last-child(-n+2) {
+      flex-direction: column-reverse;
+    }
+    .atlas-photos {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .overview-wall .polaroid,
     .overview-wall .polaroid.is-portrait {
-      width: 70px;
+      position: relative;
+      inset: auto;
+      width: 38%;
+      min-width: 0;
+      padding: clamp(3px, 0.7vw, 6px);
+      aspect-ratio: 4 / 5;
+    }
+    .polaroid + .polaroid { margin-left: -7%; }
+    .polaroid img {
+      height: 100%;
+      object-fit: cover;
+    }
+    .pin {
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      top: -5px;
     }
     .wall-note {
-      left: var(--mx);
-      top: var(--my);
-      width: 86px;
-      padding: 7px 8px 7px;
-    }
-    .note-name {
-      font-size: 10.5px;
-    }
-    .note-region {
-      font-size: 8.5px;
+      position: relative;
+      inset: auto;
+      width: min(100%, 170px);
+      padding: 9px 6px 6px;
+      text-align: center;
     }
     .note-date {
-      font-size: 7.5px;
+      white-space: normal;
+      font-size: 9px;
     }
   }
 </style>
