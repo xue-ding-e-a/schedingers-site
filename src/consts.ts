@@ -3,7 +3,7 @@ export const SITE = {
   author: { zh: '薛广俭', en: 'Xue Guangjian' },
   photographer: { zh: '薛定谔', en: 'Schedinger' },
   handle: 'schedinger',
-  role: { zh: '星联CSVA摄影师 / 物理专业学生', en: 'CSVA Astrophotographer / Physics Student' },
+  role: { zh: '星联CSVA摄影师', en: 'CSVA Astrophotographer' },
   location: { zh: '中国 · 杭州 · 济南 · 西安', en: "Hangzhou / Jinan / Xi'an, China" },
   email: '2543165843@qq.com',
   wechat: 'schedinger',

@@ -127,12 +127,12 @@ export const ui = {
     'build.lessonsTitle': '遇到的问题与解法',
 
     'about.title': '关于',
-    'about.lead': '物理专业，星联CSVA摄影师，佳能高校影像官。',
+    'about.lead': '星联CSVA摄影师，佳能高校影像官。',
     'about.storyTitle': '我是怎么走到星空下的',
     'about.gearTitle': '装备',
     'about.nowTitle': '现在',
 
-    'aboutDev.kicker': 'About / 2022—2026',
+    'aboutDev.kicker': 'About',
     'aboutDev.bioTitle': '我怎么开始做产品',
     'aboutDev.expTitle': '经历与结果',
     'aboutDev.howTitle': '我怎么做事',
@@ -282,12 +282,12 @@ export const ui = {
     'build.lessonsTitle': 'Problems and fixes',
 
     'about.title': 'About',
-    'about.lead': 'Physics student, CSVA astrophotographer, Canon campus imaging officer.',
+    'about.lead': 'CSVA astrophotographer, Canon campus imaging officer.',
     'about.storyTitle': 'How I ended up under the stars',
     'about.gearTitle': 'Gear',
     'about.nowTitle': 'Now',
 
-    'aboutDev.kicker': 'About / 2022—2026',
+    'aboutDev.kicker': 'About',
     'aboutDev.bioTitle': 'How I got into product work',
     'aboutDev.expTitle': 'Experience & outcomes',
     'aboutDev.howTitle': 'How I work',
