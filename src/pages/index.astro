@@ -54,7 +54,7 @@ const photoHref = localizePath('/photo/', lang);
     <div class="portal-core">
       <div class="portal-heading">
         <p class="portal-tagline">{t('site.tagline')}</p>
-        <h1 class="portal-title" data-latin={lang === 'en' ? 'true' : 'false'}>
+        <h1 class="portal-title">
           <span class="typewriter-text" id="typewriter">{t('portal.title')}</span><span class="typewriter-cursor" aria-hidden="true"></span>
         </h1>
       </div>
@@ -153,7 +153,6 @@ const photoHref = localizePath('/photo/', lang);
         }
         isDeleting = false;
         wordIndex = (wordIndex + 1) % texts.length;
-        el.parentElement!.dataset.latin = String(wordIndex === 1);
         timer = setTimeout(step, 260);
       };
       timer = setTimeout(step, 1800);
@@ -610,15 +609,10 @@ const photoHref = localizePath('/photo/', lang);
   }
   @media (max-width: 470px) { .portal-title { font-size: 2.125rem; } }
   @media (max-width: 375px) { .portal-title { font-size: 1.875rem; } }
-  @media (max-width: 760px) and (orientation: portrait) {
-    .portal-title[data-latin="true"] { font-size: 1.75rem; }
-  }
   @media (max-width: 470px) and (orientation: portrait) {
     .portal-title { font-size: 1.875rem; }
-    .portal-title[data-latin="true"] { font-size: 1.25rem; }
   }
   @media (max-width: 359px) and (orientation: portrait) {
     .portal-title { font-size: 1.625rem; }
-    .portal-title[data-latin="true"] { font-size: 1.0625rem; }
   }
 </style>
