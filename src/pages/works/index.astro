@@ -13,7 +13,7 @@ const list = sortByDate(works);
 ---
 
 <BaseLayout lang={lang} title={t('works.title')} description={t('works.lead')} section="photo">
-  <section class="page-head container-wide reveal">
+  <section class="page-head photo-page-head container-wide reveal">
     <p class="kicker">{t('photo.kicker')}</p>
     <h1 class="display">{t('works.title')}</h1>
     <p class="lead head-lead">{t('works.lead')}</p>
@@ -163,8 +163,8 @@ const list = sortByDate(works);
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: baseline;
-    gap: 10px clamp(18px, 2vw, 32px);
-    padding-block: clamp(28px, 4vw, 56px) clamp(20px, 2.5vw, 36px);
+    gap: var(--title-gap) clamp(18px, 2vw, 32px);
+    padding-bottom: clamp(20px, 2.5vw, 36px);
   }
 
   .page-head .kicker {
@@ -228,7 +228,6 @@ const list = sortByDate(works);
   @media (max-width: 640px) {
     .page-head {
       grid-template-columns: 1fr;
-      row-gap: 8px;
     }
 
     .filter-inner {

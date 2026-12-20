@@ -487,12 +487,15 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
     }
 
     <script>
-      // logo：顶部为文字，悬停或下拉后文字左滚卷起、图案横向展开
+      // Logo 随滚动方向切换，鼠标悬停时临时显示图案。
       const brandEl = document.querySelector('.brand');
       let brandHovered = false;
+      const readScrollY = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+      let lastScrollY = readScrollY();
+      let brandCollapsed = lastScrollY > 0;
       const syncBrand = () => {
         if (!brandEl) return;
-        brandEl.classList.toggle('is-marked', brandHovered || window.scrollY > 24);
+        brandEl.classList.toggle('is-marked', brandHovered || brandCollapsed);
       };
       if (brandEl) {
         brandEl.addEventListener('pointerenter', (event) => {
@@ -509,6 +512,11 @@ const fullTitle = path === '/' || path === '/en/' ? `${siteName} — ${t('site.t
       const head = document.querySelector('.site-head');
       if (head) {
         const onScroll = () => {
+          const y = readScrollY();
+          if (y !== lastScrollY) {
+            brandCollapsed = y > lastScrollY;
+            lastScrollY = y;
+          }
           head.classList.toggle('is-scrolled', window.scrollY > 24);
           syncBrand();
         };

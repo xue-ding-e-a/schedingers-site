@@ -1,4 +1,5 @@
 ---
+import heroPoster from '../assets/photo/star-trails-poster.webp?url';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../consts';
 import { useTranslations, localizePath, withBase } from '../i18n/utils';
@@ -98,7 +99,7 @@ const photoHref = localizePath('/photo/', lang);
     </footer>
   </div>
 
-  <script is:inline define:vars={{ photoHref }}>
+  <script is:inline define:vars={{ photoHref, heroPoster }}>
     (() => {
       // 门户加载完成后，低优先级预热摄影首页
       const loaded = new Promise((resolve) => {
@@ -115,6 +116,10 @@ const photoHref = localizePath('/photo/', lang);
         link.rel = 'prefetch';
         link.href = photoHref;
         document.head.appendChild(link);
+        const poster = document.createElement('link');
+        poster.rel = 'prefetch';
+        poster.href = heroPoster;
+        document.head.appendChild(poster);
       });
     })();
   </script>

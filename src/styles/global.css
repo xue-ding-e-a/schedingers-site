@@ -219,6 +219,12 @@ html[data-world='dev'] body::before {
   animation: none;
 }
 
+.photo-frame {
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+}
+
 img,
 canvas,
 svg {
@@ -295,6 +301,17 @@ h4 {
 }
 
 /* ---------- type ---------- */
+
+.photo-page-head {
+  --title-gap: 10px;
+  padding-top: clamp(28px, 4vw, 56px);
+}
+
+@media (max-width: 640px) {
+  .photo-page-head {
+    --title-gap: 8px;
+  }
+}
 
 .kicker {
   font-family: var(--font-mono);

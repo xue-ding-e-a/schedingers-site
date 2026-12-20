@@ -20,36 +20,31 @@ export type Project = {
 // 数组按录入先后排列，对外统一反转，让最新的项目排在前面
 export const projects: Project[] = [
   {
-    slug: 'smart-sleep-alarm',
-    name: { zh: '醒了吗？', en: 'Are You Awake?' },
+    slug: 'upcv',
+    name: { zh: 'UP求职', en: 'UPCV' },
     tagline: {
-      zh: '让你的睡眠不再失控。',
-      en: 'Your sleep, back under control.',
+      zh: '为 UP求职设计交互式引导，让合作伙伴亲手体验 AI 如何协助求职。',
+      en: 'An interactive introduction that lets partners try UPCV’s AI job search tools firsthand.',
     },
     year: '2026',
-    role: { zh: '产品设计 + 前端开发', en: 'Product design & front-end' },
-    stack: ['React', 'TypeScript', 'Vite', '原生 SVG', 'Web Audio API', 'TRAE / Codex'],
-    liveUrl: 'https://xue-ding-e-a.github.io/smart-sleep-alarm/',
-    repoUrl: 'https://github.com/xue-ding-e-a/smart-sleep-alarm',
-    cover: '/images/projects/smart-sleep-alarm.jpg',
-    color: '#1b2537',
+    role: { zh: 'AI产品经理实习生', en: 'AI Product Manager Intern' },
+    stack: ['Codex'],
+    liveUrl: 'https://www.upcv.tech/',
+    cover: '/images/projects/upcv.jpg',
+    color: '#234bff',
     status: 'ready',
     overview: {
-      zh: '「醒了吗？」是一个监测唤醒闹钟 Demo，最初为 TRAE AI 创造力大赛（硬件交互赛道）而做，用 TRAE 和 Codex 完成开发。它针对睡眠有效时长难以预测和保证的问题：用户设定目标睡眠时长，可选开启一个最早到最晚的唤醒窗口；睡眠页用日、周、月三种视图展开阶段分布与心率、血氧、呼吸率、HRV；唤醒页在窗口内挑一个合适的浅睡点响铃，并给出「为什么是现在」的理由。Demo 的睡眠数据由生成器模拟，账户、设置和历史都存在 localStorage，没有后端；仓库配好 GitHub Actions，推送到 master 即部署到 Pages。',
-      en: 'A monitoring alarm demo first built for the TRAE AI Creativity Contest (hardware track) and developed with TRAE and Codex. It targets what you cannot schedule around: how long you will actually sleep, and when you will wake up. You set a target sleep length, optionally with an earliest-to-latest wake window; the sleep page opens the night in day, week and month views with stage distribution plus heart rate, blood oxygen, breathing rate and HRV; the wake page picks a light-sleep moment inside the window and states why now. The demo feeds generated sleep data, while accounts, settings and history live in localStorage — no backend. GitHub Actions deploys to Pages on every push to master.',
+      zh: 'UP求职（原 UP 简历）是一款 AI 求职助手，能帮用户优化简历、筛选岗位、跟踪投递进度和练习面试。推广合作中，我发现合作伙伴读完产品介绍，仍不清楚从哪里开始、怎样体验核心功能。为此，我设计了交互式上手引导。',
+      en: 'UPCV helps job seekers tailor résumés, shortlist roles, track applications and practice interviews. Partners who read our product brief still struggled to find and try the main features. I designed an interactive walkthrough to help them get started.',
     },
     highlights: [
       {
-        zh: '唤醒判定不是定时器：把睡眠阶段权重（浅睡 95、清醒 85、REM 60、深睡 15）与心率、体动趋势叠加成 0–100 的唤醒适宜度，窗口内优先浅睡，深睡继续等待，窗口结束则强制唤醒。',
-        en: 'Wake-up is not a timer: stage weights (light 95, awake 85, REM 60, deep 15) combine with heart-rate and movement trends into a 0–100 readiness score. Inside the window it prefers light sleep, keeps waiting through deep sleep, and forces a wake when the window closes.',
+        zh: '我用 Codex 制作了 3 套可交互原型，和产品经理、研发一起比较实现成本，最终选定交互式演示方案。',
+        en: 'I built three interactive prototypes with Codex. After comparing implementation costs with the product manager and engineers, we chose a guided demo.',
       },
       {
-        zh: '唤醒窗口支持跨午夜（如 23:00–01:00），并依据 90 分钟睡眠周期预测下一个浅睡点，给出建议唤醒时间；跨窗口、深睡转浅睡、REM 后期等情况各有独立的判定分支。',
-        en: 'Wake windows can cross midnight (23:00–01:00). A 90-minute cycle model predicts the next light-sleep point to suggest a wake time, with separate branches for window edges, deep-to-light transitions and late REM.',
-      },
-      {
-        zh: '整套交互纯前端：图表用手写 SVG，Web Audio API 做 30 秒渐强的铃声，localStorage 承担账户与数据，GitHub Actions 推送即部署到 Pages；另有访客登录，打开就能体验完整流程。',
-        en: 'Entirely front-end: charts are hand-written SVG, the alarm fades in over 30 seconds via the Web Audio API, localStorage carries accounts and data, and GitHub Actions deploys to Pages on push. A guest login lets anyone try the full flow immediately.',
+        zh: '我梳理了引导模块的需求和操作步骤，配合研发将演示接入产品，推进到测试环境验证阶段。',
+        en: 'I documented the requirements and walkthrough steps, then worked with engineers to integrate the demo and bring it to staging for testing.',
       },
     ],
   },
