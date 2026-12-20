@@ -1,5 +1,5 @@
 /* Shared by work listings and the larger prints in a series. */
-:where(.work-card-interaction .media) {
+.work-card-interaction .media {
   position: relative;
   display: block;
   overflow: hidden;

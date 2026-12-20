@@ -56,7 +56,6 @@ const stageSrcset = [
 
     <figure class="stage container-wide reveal" style={`--ar:${(work.width / work.height).toFixed(4)}`}>
       <img
-        class="photo-frame"
         src={withBase(work.image)}
         srcset={stageSrcset}
         sizes="(min-width: 1728px) 1600px, (min-width: 1280px) calc(100vw - 128px), calc(100vw - 40px)"

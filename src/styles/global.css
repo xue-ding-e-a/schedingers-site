@@ -219,12 +219,6 @@ html[data-world='dev'] body::before {
   animation: none;
 }
 
-.photo-frame {
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 4px;
-}
-
 img,
 canvas,
 svg {
@@ -301,17 +295,6 @@ h4 {
 }
 
 /* ---------- type ---------- */
-
-.photo-page-head {
-  --title-gap: 10px;
-  padding-top: clamp(28px, 4vw, 56px);
-}
-
-@media (max-width: 640px) {
-  .photo-page-head {
-    --title-gap: 8px;
-  }
-}
 
 .kicker {
   font-family: var(--font-mono);
@@ -410,38 +393,6 @@ h4 {
 
 /* ---------- controls ---------- */
 
-/* 按压只叠加本页文字色，悬停、选中和松开后的底色仍由各组件决定。 */
-:where(button, summary, .btn, .door, .nav-link, .track-switch, .lang-switch,
-  .lang-mini, .back, .series-link, .pager-link, .foot-links a) {
-  position: relative;
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background-color: var(--text);
-    opacity: 0;
-    transition: opacity 0.3s var(--ease);
-  }
-
-  &:active:not(:disabled, [aria-disabled='true'])::after {
-    opacity: 0.1;
-    transition-duration: 80ms;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      transition: none;
-    }
-  }
-}
-
-button {
-  transition: color 0.3s var(--ease), background-color 0.3s var(--ease);
-}
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -458,7 +409,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.01em;
   color: var(--text);
-  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), transform 0.25s ease,
+  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease,
     box-shadow 0.25s ease;
 }
 
@@ -515,6 +466,7 @@ button {
   background: var(--btn-bg);
   font-size: 12.5px;
   color: var(--text-dim);
+  transition: color 0.25s ease, background 0.25s ease;
   white-space: nowrap;
 }
 

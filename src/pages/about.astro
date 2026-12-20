@@ -70,7 +70,7 @@ const qa: { q: string; a: string[] }[] = [
 ---
 
 <BaseLayout lang={lang} title={t('about.title')} description={t('about.lead')} section="neutral" preserveWorldNav={true}>
-  <section class="head photo-page-head container-wide">
+  <section class="head container-wide">
     <div class="head-text reveal">
       <p class="kicker">{t('about.title')}</p>
       <h1 class="display">{SITE.photographer[lang]}</h1>
@@ -156,13 +156,14 @@ const qa: { q: string; a: string[] }[] = [
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
     gap: clamp(32px, 5vw, 80px);
-    align-items: start;
+    align-items: center;
+    padding-top: clamp(56px, 9vw, 110px);
     padding-bottom: clamp(40px, 6vw, 80px);
     border-bottom: 1px solid var(--line);
   }
 
   .head .display {
-    margin-top: var(--title-gap);
+    margin-top: 20px;
   }
 
   .role {

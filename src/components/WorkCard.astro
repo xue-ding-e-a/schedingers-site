@@ -23,7 +23,7 @@ const year = work.date.slice(0, 4);
   href={href}
   style={`--tint:${work.color}${vars ? `;${vars}` : ''}`}
 >
-  <span class="media photo-frame" style={`aspect-ratio:${work.width} / ${work.height}`}>
+  <span class="media" style={`aspect-ratio:${work.width} / ${work.height}`}>
     <img
       src={withBase(work.thumb)}
       alt={work.title[lang]}
