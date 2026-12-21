@@ -171,21 +171,21 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
     </aside>
   </section>
 
-  <section class="container-wide block">
-    <div class="block-head reveal">
+  <details class="container-wide block" open>
+    <summary class="block-head reveal">
       <span class="mono numeric num">01</span>
       <h2 class="h2">{t('aboutDev.bioTitle')}</h2>
-    </div>
+    </summary>
     <div class="prose story reveal">
       {bio.map((p) => <p>{p[lang]}</p>)}
     </div>
-  </section>
+  </details>
 
-  <section class="container-wide block">
-    <div class="block-head reveal">
+  <details class="container-wide block">
+    <summary class="block-head reveal">
       <span class="mono numeric num">02</span>
       <h2 class="h2">{t('aboutDev.expTitle')}</h2>
-    </div>
+    </summary>
     <div class="exp">
       {experience.map((e) => (
         <div class="exp-item reveal">
@@ -200,13 +200,13 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
         </div>
       ))}
     </div>
-  </section>
+  </details>
 
-  <section class="container-wide block">
-    <div class="block-head reveal">
+  <details class="container-wide block">
+    <summary class="block-head reveal">
       <span class="mono numeric num">03</span>
       <h2 class="h2">{t('aboutDev.howTitle')}</h2>
-    </div>
+    </summary>
     <div class="principles">
       {principles.map((p) => (
         <div class="principle reveal">
@@ -221,13 +221,13 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
         {creds.map((c) => <li>{c[lang]}</li>)}
       </ul>
     </div>
-  </section>
+  </details>
 
-  <section class="container-wide block cta-block">
-    <div class="block-head reveal">
+  <details class="container-wide block cta-block">
+    <summary class="block-head reveal">
       <span class="mono numeric num">04</span>
       <h2 class="h2">{t('aboutDev.nowTitle')}</h2>
-    </div>
+    </summary>
     <div class="now reveal">
       <p class="now-text">{now[lang]}</p>
       <div class="now-links">
@@ -239,7 +239,7 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
         </a>
       </div>
     </div>
-  </section>
+  </details>
 </BaseLayout>
 
 <style>
@@ -327,7 +327,6 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
   }
 
   .block {
-    padding-block: clamp(40px, 6vw, 76px);
     border-top: 1px solid var(--line);
   }
 
@@ -337,9 +336,33 @@ const show = (v: Localized | string) => (typeof v === 'string' ? v : v[lang]);
 
   .block-head {
     display: flex;
-    align-items: baseline;
-    gap: 20px;
-    margin-bottom: clamp(26px, 3.4vw, 44px);
+    align-items: center;
+    gap: clamp(12px, 3vw, 20px);
+    padding-block: clamp(24px, 3.4vw, 44px);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .block-head::-webkit-details-marker { display: none; }
+
+  .block-head::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-inline: auto 6px;
+    border-right: 2px solid var(--cool);
+    border-bottom: 2px solid var(--cool);
+    transform: rotate(45deg);
+    transition: transform 0.42s var(--ease);
+  }
+
+  .block[open] > .block-head::after {
+    transform: rotate(225deg);
+  }
+
+  .block[open] {
+    padding-bottom: clamp(40px, 6vw, 76px);
   }
 
   .num {
